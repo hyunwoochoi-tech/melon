@@ -441,7 +441,7 @@
   <!-- Top Minimal HUD -->
   <div id="hud-top">
     <div class="hud-box">
-      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC</span></div>
+      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v6</span></div>
       <div class="turn-sub">변호사 도착까지 <b id="turn-count">12</b>턴</div>
       <div id="ai-mode-pill" class="ai-pill off">API 키 미연결</div>
     </div>
@@ -1552,21 +1552,14 @@
     const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 이미 제시된 증거: ${[...state.presentedEvidence].join(',') || '없음'}\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
 
     const key = cleanApiKey(state.apiKey);
-    const baseBody = {
+    const bodyObj = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
         responseMimeType: 'application/json',
         temperature: 0.85,
-        maxOutputTokens: 450,
-        thinkingConfig: { thinkingBudget: 0 }
-      },
-      safetySettings: [
-        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
-      ]
+        maxOutputTokens: 600
+      }
     };
 
     const modelsToTry = [state.activeModel, ...GEMINI_MODELS.filter(m => m !== state.activeModel)];
@@ -1576,10 +1569,7 @@
       const model = modelsToTry[i];
       $('dialogue-text').textContent = `박철수가 대답을 고르는 중... (${i + 1}/${modelsToTry.length} · ${model.replace('gemini-', '')})`;
       try {
-        const bodyObj = model.includes('pro')
-          ? { ...baseBody, generationConfig: { responseMimeType: 'application/json', temperature: 0.85, maxOutputTokens: 450 } }
-          : baseBody;
-        const data = await callGeminiModel(model, key, bodyObj, 10000);
+        const data = await callGeminiModel(model, key, bodyObj, 15000);
         const p = extractJsonResponse(data);
         if (state.activeModel !== model) {
           state.activeModel = model;
