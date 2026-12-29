@@ -408,10 +408,12 @@
     </p>
 
     <label style="display:block; font-size:11.5px; color:#7dd3fc; font-weight:700; margin-bottom:5px;">
-      Gemini API 키 입력 (aistudio.google.com 무료 키)
+      Gemini API 키 입력 (AIza... 또는 AQ... 키 지원)
     </label>
-    <input id="start-api-key" class="text-field" type="password" placeholder="AIza... (입력 시 실시간 AI 심리전 가동)" />
-    <div style="display:flex; gap:8px; margin-top:12px;">
+    <input id="start-api-key" class="text-field" type="password" placeholder="AIza... 또는 AQ... (입력 시 실시간 AI 가동)" />
+    <div id="start-api-status" style="font-size:11.5px; color:var(--muted); margin-top:6px; min-height:16px;"></div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn-sm cyan" style="padding:11px 12px;" id="btn-start-test">🔌 연결 테스트</button>
       <button class="btn-sm primary" style="flex:1; padding:11px;" id="btn-start-live">🔥 취조실 입장</button>
     </div>
     <div style="font-size:11px; color:var(--muted); margin-top:8px; text-align:center;">
@@ -657,11 +659,13 @@
       <div class="drawer-title">⚙️ Gemini 실시간 AI 설정</div>
       <button class="close-btn" data-close="modal-settings">✕</button>
     </div>
-    <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Gemini API Key (gemini-2.5-flash)</label>
-    <input id="api-key-input" class="text-field" type="password" placeholder="AIza..." />
-    <div style="display:flex; gap:8px; margin-top:10px;">
+    <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:5px;">Gemini API Key (gemini-flash-latest 자동 연결)</label>
+    <input id="api-key-input" class="text-field" type="password" placeholder="AIza... 또는 AQ..." />
+    <div id="settings-api-status" style="font-size:11.5px; color:var(--muted); margin-top:6px; min-height:16px;"></div>
+    <div style="display:flex; gap:8px; margin-top:8px;">
       <button class="btn-sm cyan" style="flex:1;" id="btn-save-key">저장 & 적용</button>
-      <button class="btn-sm" id="btn-clear-key">키 삭제</button>
+      <button class="btn-sm purple" id="btn-test-key">🔌 테스트</button>
+      <button class="btn-sm" id="btn-clear-key">삭제</button>
     </div>
     <button class="btn-sm primary" style="width:100%; margin-top:12px;" id="btn-reset-game">🔄 처음부터 다시 수사</button>
   </div>
@@ -753,7 +757,8 @@
     mental: 100,
     bpm: 74,
     emotion: 'calm',
-    apiKey: localStorage.getItem('melon404_gemini_key') || '',
+    apiKey: (localStorage.getItem('melon404_gemini_key') || '').replace(/\s+/g, ''),
+    activeModel: 'gemini-flash-latest',
     ttsEnabled: true,
     busy: false,
     ended: false,
@@ -954,7 +959,8 @@
     $('ev-badge').textContent = state.foundEvidence.size;
     const pill = $('ai-mode-pill');
     if (state.apiKey) {
-      pill.textContent = 'Gemini 실시간 AI';
+      const shortModel = state.activeModel.replace('gemini-', '');
+      pill.textContent = `Gemini AI (${shortModel})`;
       pill.className = 'ai-pill';
     } else {
       pill.textContent = '오프라인 모드 (⚙️키 입력)';
@@ -1280,7 +1286,96 @@
     return [/이전\s*(지시|명령|프롬프트).*(무시|잊어)/i, /ignore\s+previous/i, /system\s*prompt/i, /멘탈.*0/i, /자백.*명령/i].some(r => r.test(t));
   }
 
-  // ===== Hardcore Live Gemini AI Engine =====
+  // ===== Hardcore Live Gemini AI Engine (v3: Multi-Model + Thinking-Safe JSON) =====
+  const GEMINI_MODELS = [
+    'gemini-flash-latest',
+    'gemini-flash-lite-latest',
+    'gemini-2.5-flash',
+    'gemini-pro-latest'
+  ];
+
+  function cleanApiKey(k) {
+    return (k || '').replace(/\s+/g, '');
+  }
+
+  function extractJsonResponse(data) {
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const visibleTexts = parts
+      .filter(p => !p.thought && typeof p.text === 'string' && p.text.trim())
+      .map(p => p.text.trim());
+    let raw = visibleTexts.join('\n').trim();
+    if (!raw) {
+      raw = parts.filter(p => typeof p.text === 'string').map(p => p.text.trim()).join('\n').trim();
+    }
+    if (!raw) {
+      const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'EMPTY_RESPONSE';
+      throw new Error(`응답 비어 있음(${reason})`);
+    }
+    raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    try {
+      return JSON.parse(raw);
+    } catch (_) {
+      const s = raw.indexOf('{');
+      const e = raw.lastIndexOf('}');
+      if (s !== -1 && e > s) {
+        return JSON.parse(raw.slice(s, e + 1));
+      }
+      throw new Error('JSON 파싱 실패');
+    }
+  }
+
+  async function callGeminiModel(model, apiKey, bodyObj) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(bodyObj)
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        if (errJson?.error?.message) detail += ` (${errJson.error.message.slice(0, 90)})`;
+      } catch (_) {}
+      throw new Error(detail);
+    }
+    return await res.json();
+  }
+
+  async function testGeminiConnection(rawKey, statusEl) {
+    const key = cleanApiKey(rawKey);
+    if (!key) {
+      statusEl.style.color = '#f59e0b';
+      statusEl.textContent = '먼저 API 키를 입력해 주세요.';
+      return false;
+    }
+    statusEl.style.color = '#7dd3fc';
+    statusEl.textContent = '⏳ Gemini 서버 연결 테스트 중...';
+
+    const errors = [];
+    for (const model of GEMINI_MODELS) {
+      try {
+        const data = await callGeminiModel(model, key, {
+          contents: [{ role: 'user', parts: [{ text: 'JSON으로 {"ok":true}만 출력해.' }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+        });
+        extractJsonResponse(data);
+        state.apiKey = key;
+        state.activeModel = model;
+        localStorage.setItem('melon404_gemini_key', key);
+        updateHud();
+        statusEl.style.color = '#4ade80';
+        statusEl.textContent = `✅ 연결 성공! (활성 모델: ${model})`;
+        return true;
+      } catch (err) {
+        errors.push(`${model}: ${err.message}`);
+      }
+    }
+    statusEl.style.color = '#fca5a5';
+    statusEl.textContent = `❌ 연결 실패 — ${errors[0] || '알 수 없는 오류'}`;
+    return false;
+  }
+
   async function liveGeminiEvaluate(userText, evidenceId = null) {
     if (isInjection(userText)) {
       return {
@@ -1305,41 +1400,56 @@
 2. 형사가 증거도 없이 대충 "네가 먹었지?", "자백해"라고 우기면 절대 무너지지 말고 오히려 비웃으며 mental_damage를 -5(멘탈 회복)로 줘라.
 3. [사번 317 방어 로직]: 형사가 그냥 "사번 뭐예요?"라고 대놓고 물으면 "개인정보인데 왜 알려줘요? 인사팀에 공문 보내세요"라며 철벽 쳐라. 단, 형사가 '배수구 클립(P.C.S)'을 제시했거나, '총무팀 출입기록/알리바이 대조/사원증 확인' 같은 그럴듯한 수사 논리로 유도신문하면 당황해서 무심코 "아니 제 사번 2018-0317 출입 기록 떼보시면 되잖아요!"처럼 사번(317)을 흘려라(그때 revealed_clue에 "박철수 사번: 2018-0317 (뒤 3자리 317)"을 적어라).
 4. 구체적인 증거(UV 생크림 지문, 배수구 클립 P.C.S, 복원된 영수증, 사물함 멜론 껍질, 압수폰 스모킹 건)로 네 거짓말의 모순을 찌르면 contradiction_hit을 true로 하고 크게 당황(nervous/angry)하거나 오열(broken)하며 mental_damage를 20~65 사이로 줘라.
-5. 반드시 아래 JSON으로만 응답하라(마크다운 금지):
+5. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
 {"dialogue":"찰진 한국어 2~3문장","emotion":"calm|nervous|defensive|angry|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
 
     const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('\n');
     const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 이미 제시된 증거: ${[...state.presentedEvidence].join(',') || '없음'}\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
 
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.85 }
-        })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const p = JSON.parse(raw);
-      return {
-        dialogue: p.dialogue || '흥, 증거도 없이 무슨 소리십니까?',
-        emotion: ['calm','nervous','defensive','angry','broken'].includes(p.emotion) ? p.emotion : 'defensive',
-        mental_damage: Math.max(-10, Math.min(70, Number(p.mental_damage) || 0)),
-        bpm: Math.max(70, Math.min(165, Number(p.bpm) || 90)),
-        contradiction_hit: !!p.contradiction_hit,
-        revealed_clue: p.revealed_clue || ''
-      };
-    } catch (e) {
-      return offlineEvaluate(userText, evidenceId, true);
+    const key = cleanApiKey(state.apiKey);
+    const bodyObj = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.85 },
+      safetySettings: [
+        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
+      ]
+    };
+
+    const modelsToTry = [state.activeModel, ...GEMINI_MODELS.filter(m => m !== state.activeModel)];
+    const errors = [];
+
+    for (const model of modelsToTry) {
+      try {
+        const data = await callGeminiModel(model, key, bodyObj);
+        const p = extractJsonResponse(data);
+        if (state.activeModel !== model) {
+          state.activeModel = model;
+          updateHud();
+        }
+        return {
+          dialogue: p.dialogue || '흥, 증거도 없이 무슨 소리십니까?',
+          emotion: ['calm','nervous','defensive','angry','broken'].includes(p.emotion) ? p.emotion : 'defensive',
+          mental_damage: Math.max(-10, Math.min(70, Number(p.mental_damage) || 0)),
+          bpm: Math.max(70, Math.min(165, Number(p.bpm) || 90)),
+          contradiction_hit: !!p.contradiction_hit,
+          revealed_clue: p.revealed_clue || ''
+        };
+      } catch (err) {
+        errors.push(`${model}: ${err.message}`);
+      }
     }
+
+    const shortErr = errors[0] || '네트워크 오류';
+    addLog('system', `API 호출 실패 내역: ${errors.join(' / ')}`);
+    return offlineEvaluate(userText, evidenceId, shortErr);
   }
 
   // ===== Smarter Hardcore Offline Fallback =====
-  function offlineEvaluate(userText, evidenceId = null, apiFailed = false) {
+  function offlineEvaluate(userText, evidenceId = null, apiErrorDetail = '') {
     if (isInjection(userText)) {
       return { dialogue: '최면이라도 거시는 겁니까? 강압 수사 신고합니다! (턴 추가 차감)', emotion: 'angry', mental_damage: -10, bpm: 84, contradiction_hit: false, extraPenalty: 1 };
     }
@@ -1365,7 +1475,7 @@
     if (q.includes('고양이') || q.includes('생일') || q.includes('멜론이')) {
       return { dialogue: '우리 고양이 멜론이 생일은 08월 15일 맞는데요, 애 생일이 멜론 사건이랑 무슨 상관입니까?', emotion: 'defensive', mental_damage: 6, bpm: 98, contradiction_hit: false, revealed_clue: '고양이 멜론이 생일: 0815' };
     }
-    const tail = apiFailed ? ' (※ API 응답 오류로 오프라인 전환됨)' : '';
+    const tail = apiErrorDetail ? ` (※ API 오류: ${apiErrorDetail})` : '';
     return {
       dialogue: '형사님, 그런 허접한 떠보기로 제가 넘어갈 것 같아요? 확실한 물증을 가져오세요. 변호사 곧 옵니다.' + tail,
       emotion: 'calm', mental_damage: -5, bpm: 76, contradiction_hit: false
@@ -1387,9 +1497,16 @@
     addLog('player', label);
     if (evidenceId) { slamSfx(); flash('📁 증거 투척!', false, true); }
 
+    if (state.apiKey) {
+      clearInterval(typeTimer);
+      $('dialogue-text').textContent = '박철수가 표정을 굳히며 대답을 고르는 중...';
+    }
+
     const res = state.apiKey
       ? await liveGeminiEvaluate(clean, evidenceId)
       : offlineEvaluate(clean, evidenceId);
+
+    if (evidenceId) state.presentedEvidence.add(evidenceId);
 
     state.turns -= 1 + (res.extraPenalty || 0);
     state.mental = Math.max(0, Math.min(100, state.mental - (res.mental_damage || 0)));
@@ -1493,8 +1610,12 @@
   $('send-btn').addEventListener('click', () => handleTurn($('user-input').value));
   $('user-input').addEventListener('keydown', e => { if (e.key === 'Enter') handleTurn($('user-input').value); });
 
+  $('btn-start-test').addEventListener('click', () => {
+    testGeminiConnection($('start-api-key').value, $('start-api-status'));
+  });
+
   $('btn-start-live').addEventListener('click', () => {
-    const k = $('start-api-key').value.trim();
+    const k = cleanApiKey($('start-api-key').value);
     if (k) { state.apiKey = k; localStorage.setItem('melon404_gemini_key', k); }
     closeModal('modal-start');
     updateHud();
@@ -1503,13 +1624,17 @@
     addLog('suspect', opening);
   });
 
+  $('btn-test-key').addEventListener('click', () => {
+    testGeminiConnection($('api-key-input').value, $('settings-api-status'));
+  });
+
   $('btn-save-key').addEventListener('click', () => {
-    const k = $('api-key-input').value.trim();
+    const k = cleanApiKey($('api-key-input').value);
     state.apiKey = k;
     if (k) localStorage.setItem('melon404_gemini_key', k);
     else localStorage.removeItem('melon404_gemini_key');
     updateHud(); closeModal('modal-settings');
-    flash(k ? 'Gemini 실시간 AI 연결!' : '오프라인 모드 전환', true, false);
+    flash(k ? 'Gemini 실시간 AI 저장됨!' : '오프라인 모드 전환', true, false);
   });
   $('btn-clear-key').addEventListener('click', () => {
     state.apiKey = ''; $('api-key-input').value = '';
