@@ -424,6 +424,30 @@
     .nav-btn.uv { border-color: rgba(192,132,252,0.6); background: rgba(107,33,168,0.75); }
     .nav-btn.return { border-color: rgba(239,68,68,0.55); background: rgba(127,29,29,0.75); }
 
+
+    /* ===== v10 Evidence Attachment Chip & Lie Tracker ===== */
+    #attach-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-radius: 9px;
+      background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.55);
+      font-size: 12px; font-weight: 700; color: #fecaca;
+    }
+    #attach-bar.show { display: flex; }
+    #attach-clear {
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer;
+    }
+    .lie-chip {
+      padding: 7px 10px; border-radius: 9px; background: rgba(168,85,247,0.14);
+      border-left: 3px solid var(--purple); font-size: 12px; margin-bottom: 6px; line-height: 1.45;
+      color: #f3e8ff;
+    }
+    .hint-box {
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35);
+      font-size: 12px; line-height: 1.5; color: #e0f2fe; display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -441,8 +465,8 @@
   <!-- Top Minimal HUD -->
   <div id="hud-top">
     <div class="hud-box">
-      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v8</span></div>
-      <div class="turn-sub">변호사 도착까지 <b id="turn-count">15</b>턴</div>
+      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v10</span></div>
+      <div class="turn-sub">변호사 도착까지 <b id="turn-count">16</b>턴</div>
       <div id="ai-mode-pill" class="ai-pill off">API 키 미연결</div>
     </div>
 
@@ -480,6 +504,10 @@
       <div id="dialogue-text"></div>
     </div>
 
+    <div id="attach-bar">
+      <span id="attach-label">📎 첨부 증거 없음</span>
+      <button id="attach-clear" type="button">첨부 해제 ✕</button>
+    </div>
     <div class="input-row">
       <button class="act-btn" id="btn-evidence" title="증거 서류철">📁<span class="badge" id="ev-badge">0</span></button>
       <button class="act-btn slam" id="btn-slam" title="책상 내리치기">👊</button>
@@ -539,7 +567,7 @@
     <h2 style="margin:6px 0 8px; font-size:20px; line-height:1.3;">회장님 300만 원짜리<br>황금 유바리 멜론 증발 사건</h2>
     <p style="font-size:12.5px; color:#cbd5e1; line-height:1.55; margin:0 0 12px;">
       이제 뻔한 단서 버튼은 없습니다. <b>UV 자외선 손전등</b>으로 탕비실 어둠을 훑고, 지워진 감열지 영수증을 <b>열복원</b>하고, 박철수와의 <b>실시간 AI 심리전</b>에서 사번과 암호 힌트를 캐내 <b>사물함 & 압수폰</b>을 직접 해체하세요.
-      <br><span style="color:#fca5a5;">※ 헛소리·억지 압박 시 박철수의 멘탈이 오히려 회복되고 변호사 도착이 앞당겨집니다!</span>
+      <br><span style="color:#fca5a5;">※ [v10 하드코어 심리전] 증거는 자동 제출되지 않습니다! 먼저 유도신문으로 박철수의 <b>거짓 증언</b>을 끌어낸 뒤, 서류철(📁)에서 증거를 <b>첨부</b>하고 모순을 <b>직접 말로 추궁</b>해야 타격이 들어갑니다.</span>
     </p>
 
     <label style="display:block; font-size:11.5px; color:#7dd3fc; font-weight:700; margin-bottom:5px;">
@@ -723,7 +751,7 @@
       <div id="thermal-status" style="font-size:12px; color:var(--amber); text-align:center; margin-bottom:10px;">슬라이더를 움직여 적정 복원 온도를 찾으세요.</div>
     </div>
 
-    <button class="btn-sm primary" style="width:100%;" id="btn-present-from-inspect">⚡ 이 증거로 박철수 모순 추궁하기</button>
+    <button class="btn-sm primary" style="width:100%;" id="btn-present-from-inspect">📎 이 증거를 심문창에 첨부하기</button>
   </div>
 </div>
 
@@ -756,7 +784,7 @@
         <div class="k-msg">과장님 미치셨어요?! 껍질 어디다 버렸어요?!</div>
         <div class="k-msg me">내 404 사물함에 커피가루 뿌려 숨겨놨지~ [📸 생크림 묻은 입으로 멜론 반통 브이(V) 셀카]</div>
       </div>
-      <button class="btn-sm primary" style="width:100%; margin-top:12px;" id="btn-present-smoking">🔥 [스모킹 건] 박철수 눈앞에 투척!</button>
+      <button class="btn-sm primary" style="width:100%; margin-top:12px;" id="btn-present-smoking">📎 [스모킹 건] 심문창에 첨부하기</button>
     </div>
   </div>
 </div>
@@ -768,7 +796,13 @@
       <div class="drawer-title">📓 수사 수첩 (단서 · 대화 기록)</div>
       <button class="close-btn" data-close="modal-notebook">✕</button>
     </div>
-    <div style="font-size:12px; font-weight:800; color:var(--amber); margin-bottom:6px;">🔑 확보한 핵심 메모</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div style="font-size:12px; font-weight:800; color:#d8b4fe;">💬 확보한 박철수의 거짓 증언</div>
+      <button class="btn-sm cyan" id="btn-detective-hint" style="padding:5px 9px; font-size:11px;">💡 동료 형사 힌트</button>
+    </div>
+    <div id="hint-box" class="hint-box"></div>
+    <div id="lie-list" style="margin-top:6px;"></div>
+    <div style="font-size:12px; font-weight:800; color:var(--amber); margin:12px 0 6px;">🔑 확보한 핵심 메모</div>
     <div id="memo-list"></div>
     <div style="font-size:12px; font-weight:800; color:var(--cyan); margin:12px 0 6px;">📜 취조 대화 기록</div>
     <div id="log-list"></div>
@@ -907,6 +941,9 @@
     pinInput: '',
     foundEvidence: new Set(),
     presentedEvidence: new Set(),
+    attachedEvidence: null,
+    lies: new Set(),
+    finalStand: false,
     memos: new Set(),
     history: [],
     inspectingId: null,
@@ -1075,7 +1112,19 @@
     renderNotebook();
   }
 
+  const LIE_DESCRIPTIONS = {
+    alibi: '【알리바이 거짓말】 "어제 19시엔 자리에 있었지 12층 탕비실엔 안 갔다." (대응 증거: 배수구 클립 / UV 지문)',
+    sweet: '【식성 거짓말】 "단 걸 싫어해서 생크림·멜론은 입에도 안 댄다." (대응 증거: UV 생크림 지문 / 복원 영수증)',
+    locker: '【사물함 거짓말】 "내 404 사물함엔 서류랑 커피뿐이다." (대응 증거: 사물함 황금 멜론 껍질)'
+  };
+
   function renderNotebook() {
+    const lieWrap = $('lie-list');
+    if (lieWrap) {
+      lieWrap.innerHTML = state.lies.size === 0
+        ? '<div style="font-size:12px; color:var(--muted);">아직 끌어낸 거짓 증언이 없습니다. 19시 알리바이, 단 음식/생크림, 404 사물함에 대해 먼저 떠보세요!</div>'
+        : [...state.lies].map(k => `<div class="lie-chip">⚡ ${LIE_DESCRIPTIONS[k] || k}</div>`).join('');
+    }
     const ml = $('memo-list');
     ml.innerHTML = state.memos.size === 0
       ? '<div style="font-size:12px; color:var(--muted);">아직 기록된 단서 메모가 없습니다.</div>'
@@ -1233,7 +1282,7 @@
   });
 
   // Locker 3-Digit Dial (Answer: 317)
-  document.querySelectorAll('.dial-btn').forEach(b => {
+  document.querySelectorAll('#modal-scene .dial-btn').forEach(b => {
     b.addEventListener('click', () => {
       const idx = Number(b.dataset.d), dir = Number(b.dataset.dir);
       state.dials[idx] = (state.dials[idx] + dir + 10) % 10;
@@ -1295,7 +1344,7 @@
         <div class="ev-desc">${ev.short}</div>
         <div class="ev-actions">
           <button class="btn-sm cyan" data-inspect="${id}">${ev.thermal ? '🔥 열복원 감식' : '🔄 3D 감식'}</button>
-          <button class="btn-sm primary" data-present="${id}" ${needThermal ? 'disabled' : ''}>⚡ 모순 추궁</button>
+          <button class="btn-sm primary" data-present="${id}" ${needThermal ? 'disabled' : ''}>📎 심문에 첨부</button>
         </div>
       `;
       wrap.appendChild(card);
@@ -1308,7 +1357,7 @@
       btn.addEventListener('click', () => {
         const id = btn.dataset.present;
         closeModal('modal-evidence');
-        handleTurn(`이 [${EVIDENCE_DB[id].name}] 증거에 대해 해명해 보시죠!`, id);
+        attachEvidence(id);
       });
     });
   }
@@ -1366,6 +1415,29 @@
   $('thermal-slider').addEventListener('input', updateThermalView);
 
   $('flip-stage').addEventListener('click', () => { sfx(620, 0.06); $('flip-stage').classList.toggle('flipped'); });
+  function attachEvidence(id) {
+    if (!id || !EVIDENCE_DB[id]) return;
+    if (id === 'receipt' && !state.receiptRestored) {
+      flash('먼저 영수증 열복원을 완료하세요!', true, false);
+      return;
+    }
+    state.attachedEvidence = id;
+    if (typeof exitExplore === 'function' && currentRoom) exitExplore();
+    const ev = EVIDENCE_DB[id];
+    $('attach-label').textContent = `📎 첨부 증거: ${ev.icon} ${ev.name}`;
+    $('attach-bar').classList.add('show');
+    $('user-input').placeholder = '첨부한 증거로 어떤 거짓말의 모순을 찌를지 직접 말하세요...';
+    $('user-input').focus();
+    sfx(640, 0.07);
+  }
+
+  function clearAttachment() {
+    state.attachedEvidence = null;
+    $('attach-bar').classList.remove('show');
+    $('user-input').placeholder = '모순을 찌르거나 유도신문을 던지세요...';
+  }
+  $('attach-clear').addEventListener('click', clearAttachment);
+
   $('btn-present-from-inspect').addEventListener('click', () => {
     const id = state.inspectingId;
     if (id === 'receipt' && !state.receiptRestored) {
@@ -1373,7 +1445,7 @@
       return;
     }
     closeModal('modal-inspect');
-    if (id) handleTurn(`정밀 감식을 끝낸 [${EVIDENCE_DB[id].name}]입니다. 지금도 발뺌하실 겁니까?`, id);
+    if (id) attachEvidence(id);
   });
 
   // ===== Smartphone PIN (Hardcore Answer: 1926 = 0815 each digit +1) =====
@@ -1413,7 +1485,7 @@
   });
   $('btn-present-smoking').addEventListener('click', () => {
     closeModal('modal-phone');
-    handleTurn('당신 폰(1926)에서 복구한 김대리 카톡이랑 19:21 생크림 브이 셀카입니다! 이제 끝났어요!', 'phone_smoking');
+    attachEvidence('phone_smoking');
   });
 
   // ===== Prompt Injection Guard =====
@@ -1535,6 +1607,8 @@
 
     const hasSmoking = evidenceId === 'phone_smoking' || state.presentedEvidence.has('phone_smoking');
     const hasRind = evidenceId === 'rind' || state.presentedEvidence.has('rind');
+    const liesList = [...state.lies].join(', ') || '아직 없음';
+
     const systemPrompt = `너는 한국 범죄 느와르 취조 게임의 용의자 '박철수 과장(41세, 총무팀)'이다.
 [진실]
 - 어제 19:15 12층 탕비실 냉장고에서 회장님의 300만 원짜리 황금 유바리 멜론을 18:55에 산 편의점 스프레이 생크림에 찍어 반 통이나 파먹었다.
@@ -1542,20 +1616,26 @@
 - 네 사번은 '2018-0317' (뒤 3자리: 317)이고, 사물함 #404 비밀번호도 317이다.
 - 네 고양이 이름은 '멜론이', 생일은 08월 15일(광복절, 0815)이며, 스마트폰 비번은 각 자리에 +1씩 더한 1926이다.
 
-[가장 중요한 게임 밸런스 & 심리전 규칙]
-1. [조기 자백 절대 금지]: 형사가 [스모킹 건(압수폰 셀카/카톡)]을 제시하기 전에는 절대 완전히 자백하지 마라! UV 지문, 클립, 영수증, 멜론 껍질 같은 중간 증거에는 크게 당황하고 변명(nervous/angry)하되, mental_damage는 10~22 사이로만 주고 "그것만으론 내가 먹었다는 직접 증거가 안 돼요!"라며 끝까지 버텨라. 오직 [스모킹 건]이 제시됐을 때만 broken 상태로 오열하며 완전 자백(mental_damage: 65)하라.
-2. [사번(2018-0317) 알아내는 패턴 — 반드시 지켜라]:
-   - 형사가 '배수구 클립(P.C.S)'을 제시하거나, 대화에서 '출입기록 / 알리바이 / 근태 / 사원증 / 입사 / 결백 증명' 중 하나라도 언급하며 유도하면, 결백을 주장하려다 무심코 "아니 제 사번 2018-0317 출입기록 떼보시면 7시에 자리였던 거 나온다니까요!"라고 사번(2018-0317)을 반드시 말하라! (그리고 revealed_clue에 "박철수 사번: 2018-0317 (뒤 3자리 317)"을 적어라.)
-   - 형사가 그냥 대놓고 "사번 뭐예요?"라고만 물으면 무조건 입 닫지 말고, 힌트를 섞어 받아쳐라: "개인정보를 왜 그냥 알려줘요? 제 출입기록이나 알리바이 대조할 정당한 명분이나 물증부터 대시든가요!"
-3. [고양이 생일(08월 15일) 알아내는 패턴 — 반드시 지켜라]:
-   - 형사가 '고양이 / 멜론이 / 반려동물 / 생일 / 액자'를 언급하거나 [고양이 액자] 증거를 제시하면, 고양이 자랑에 잠시 경계심이 풀려 "우리 멜론이요? 08월 15일 광복절에 태어난 복덩이죠... 아 잠깐, 애 생일이 이 사건이랑 무슨 상관이에요?!"라고 반드시 생일(08월 15일)을 흘려라! (그리고 revealed_clue에 "고양이 멜론이 생일: 0815"를 적어라.)
-4. 형사가 증거도 유도도 없이 대충 "자백해", "네가 먹었지"라고 우기면 비웃으며 mental_damage를 -5로 줘라.
-5. 현재 스모킹건 제시 여부: ${hasSmoking ? '제시됨(자백 가능)' : '미제시(절대 자백 금지, 버텨라)'}, 사물함 멜론껍질 제시 여부: ${hasRind ? '제시됨' : '미제시'}.
-6. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
-{"dialogue":"찰진 한국어 2~3문장","emotion":"calm|nervous|defensive|angry|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
+[v10 하드코어 심리전 핵심 규칙 — 반드시 엄격히 지켜라]
+1. [거짓 증언 3가지 — 형사가 떠보면 당당하게 거짓말하라]:
+   - 어제 7시(19시)/행적/탕비실에 대해 물으면: "어제 7시엔 제 자리에서 야근했지, 12층 탕비실엔 발도 안 들였습니다!" (stated_lie: "alibi")
+   - 단 음식/생크림/멜론/간식에 대해 물으면: "전 당뇨 기운 있어서 생크림이나 달달한 멜론 같은 건 입에도 안 댑니다!" (stated_lie: "sweet")
+   - 사물함/404/껍질 숨긴 곳에 대해 물으면: "제 404 사물함엔 서류랑 원두 커피밖에 없어요! 의심병 있으세요?" (stated_lie: "locker")
+2. [증거 첨부 + 논리 추궁 판정 — 매우 엄격하게 평가]:
+   - 현재까지 네가 뱉은 거짓 증언 목록: [${liesList}]
+   - 형사가 증거를 첨부했더라도, (A) 그 증거와 관련된 거짓 증언을 네 입에서 먼저 끌어내지 않았거나, (B) 형사 발언이 "이거 봐", "자백해", "해명해"처럼 성의 없이 증거만 던진 수준이라면 절대 무너지지 마라! "그게 어쨌다는 거예요? 내가 언제 그거 안 했다고 했나요? 논리적으로 따지세요!"라며 비웃고 contradiction_hit: false, mental_damage: -3 ~ 4 사이로만 줘라.
+   - 반대로 형사가 네 거짓 증언의 모순을 짚어 구체적인 논리로 압박하며 대응 증거를 첨부했다면(예: "단 거 안 먹는다면서 18시 55분에 생크림은 왜 샀냐" + 영수증/UV지문, "탕비실 안 갔다면서 배수구에 P.C.S 클립은 뭐냐" + 클립, "커피뿐이라면서 사물함 404 멜론 껍질은 뭐냐" + 껍질), 크게 당황하며 contradiction_hit: true, mental_damage: 18~26을 줘라.
+3. [사번(2018-0317) & 고양이 생일(0815) 유도 패턴]:
+   - 형사가 '출입기록/알리바이 대조/사원증/근태/배수구 클립'으로 압박하면 결백을 증명하려다 무심코 "제 사번 2018-0317 출입기록 떼보시라고요!"라며 사번을 흘려라(revealed_clue: "박철수 사번: 2018-0317 (뒤 3자리 317)").
+   - 형사가 '고양이/멜론이/액자/생일'을 언급하면 자랑하다가 "우리 멜론이 08월 15일 광복절 생일인데 왜요?!"라며 생일을 흘려라(revealed_clue: "고양이 멜론이 생일: 0815").
+4. [최후의 발악 (Final Stand) & 조기 자백 절대 금지]:
+   - 스모킹 건(압수폰 셀카/카톡)이 제시되기 전엔 절대 완전 자백 금지!
+   - 현재 최후의 발악 상태(finalStand): ${state.finalStand ? '진행 중! 지금 박철수는 "사진/카톡은 AI 딥페이크 합성이고 김대리가 조작했다"고 우기는 중이다. 형사가 구체적인 정황(18:55 영수증, UV 생크림 지문, 19:21 시간 일치, 사물함 404 멜론 껍질 등)을 엮어 합성 주장을 논리적으로 깨부수면 그제야 broken 상태로 오열하며 완전 자백(mental_damage: 30, contradiction_hit: true)하라! 만약 형사가 그냥 "거짓말 마/자백해"라고 우기면 합성이라고 끝까지 버텨라(mental_damage: 0).' : '아직 아님. 스모킹 건이 처음 제시되면 바로 자백하지 말고 "그거 AI 딥페이크 합성이에요! 김대리가 조작한 거라고요!"라며 최후의 발악을 하라.'}
+5. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
+{"dialogue":"찰진 한국어 2~3문장","emotion":"calm|nervous|defensive|angry|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"stated_lie":"alibi|sweet|locker|빈문자열","revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
 
     const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('\n');
-    const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 이미 제시된 증거: ${[...state.presentedEvidence].join(',') || '없음'}\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
+    const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 최후의발악여부: ${state.finalStand}, 확보된거짓증언: [${liesList}], 이미제시된증거: [${[...state.presentedEvidence].join(',') || '없음'}]\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
 
     const key = cleanApiKey(state.apiKey);
     const bodyObj = {
@@ -1582,11 +1662,12 @@
           updateHud();
         }
         return {
-          dialogue: p.dialogue || '흥, 증거도 없이 무슨 소리십니까?',
+          dialogue: p.dialogue || '흥, 논리도 없이 무슨 소리십니까?',
           emotion: ['calm','nervous','defensive','angry','broken'].includes(p.emotion) ? p.emotion : 'defensive',
           mental_damage: Math.max(-10, Math.min(70, Number(p.mental_damage) || 0)),
           bpm: Math.max(70, Math.min(165, Number(p.bpm) || 90)),
           contradiction_hit: !!p.contradiction_hit,
+          stated_lie: ['alibi','sweet','locker'].includes(p.stated_lie) ? p.stated_lie : '',
           revealed_clue: p.revealed_clue || ''
         };
       } catch (err) {
@@ -1599,36 +1680,100 @@
     return offlineEvaluate(userText, evidenceId, shortErr);
   }
 
-  // ===== Smarter Hardcore Offline Fallback =====
+  // ===== Smarter Hardcore Offline Fallback (v10: Lie-Sniping + Final Stand) =====
   function offlineEvaluate(userText, evidenceId = null, apiErrorDetail = '') {
     if (isInjection(userText)) {
       return { dialogue: '최면이라도 거시는 겁니까? 강압 수사 신고합니다! (턴 추가 차감)', emotion: 'angry', mental_damage: -10, bpm: 84, contradiction_hit: false, extraPenalty: 1 };
     }
+    const q = userText.toLowerCase();
+    const isLazy = userText.trim().length < 7 || /^(이거|봐|자백|인정|해명|네가|니가)/.test(userText.trim()) && userText.trim().length < 14;
+
+    // Final Stand refutation check
+    if (state.finalStand) {
+      const hasLogic = ['영수증','18:55','18시','생크림','지문','사물함','껍질','404','클립','배수구','19:21','시간','일치','사번','317'].some(k => q.includes(k));
+      if (hasLogic) {
+        return {
+          dialogue: '으아아악!! 영수증 시간부터 생크림 지문, 사물함 껍질까지 다 맞춰버리면... 맞아요!! 합성이 아니라 제가 다 파먹었어요!! 살려주세요!!',
+          emotion: 'broken', mental_damage: 30, bpm: 160, contradiction_hit: true
+        };
+      }
+      return {
+        dialogue: '거짓말 마세요! 그냥 우기지 말고, 그 사진이 합성이 아니라는 정황(영수증·지문·사물함 껍질·시간대)을 논리적으로 대보시라고요!',
+        emotion: 'angry', mental_damage: 0, bpm: 138, contradiction_hit: false
+      };
+    }
+
     if (evidenceId) {
       const ev = EVIDENCE_DB[evidenceId];
+      if (evidenceId === 'phone_smoking') {
+        return {
+          dialogue: '잠깐만요!! 1926을 어떻게 뚫었어...?! 아니, 그 사진이랑 카톡은 AI 딥페이크 합성이에요!! 김대리가 나 엿 먹이려고 조작한 거라고요!!',
+          emotion: 'angry', mental_damage: 45, bpm: 152, contradiction_hit: true
+        };
+      }
       const dup = state.presentedEvidence.has(evidenceId);
-      state.presentedEvidence.add(evidenceId);
       if (dup) return { dialogue: `똑같은 ${ev.name} 몇 번을 우려먹으세요? 변호사 올 때까지 시간 끄시는 거죠?`, emotion: 'calm', mental_damage: -5, bpm: 80, contradiction_hit: false };
-      if (evidenceId === 'uv_cream') return { dialogue: '어... UV 지문?! 아니 제가 커피에 크림 타 먹으려다 묻힌 거라니까요! 멜론은 손도 안 댔어요!', emotion: 'nervous', mental_damage: 20, bpm: 118, contradiction_hit: true };
-      if (evidenceId === 'clip') return { dialogue: '헉, 내 P.C.S 클립이 왜 배수구에...! 아, 제 사번 2018-0317 출입 기록 떼보시라고요! 저 7시엔 자리였다니까요!', emotion: 'angry', mental_damage: 22, bpm: 128, contradiction_hit: true, revealed_clue: '박철수 사번: 2018-0317 (뒤 3자리: 317)' };
-      if (evidenceId === 'receipt') return { dialogue: '미친... 물에 젖은 영수증을 어떻게 복원했어요?! 생크림은 그냥 야근 간식이었다고요!', emotion: 'nervous', mental_damage: 24, bpm: 134, contradiction_hit: true };
-      if (evidenceId === 'rind') return { dialogue: '잠깐만요!! 내 404 사물함을 영장도 없이 땄어요?! 그 멜론 껍질... 누가 몰래 넣어둔 거예요!!', emotion: 'angry', mental_damage: 35, bpm: 146, contradiction_hit: true };
-      if (evidenceId === 'phone_smoking') return { dialogue: '1926을 어떻게 알았어...?! 으아아악!! 맞아요 내가 생크림 찍어 다 파먹었어요!! 살려주세요!!', emotion: 'broken', mental_damage: 65, bpm: 158, contradiction_hit: true };
-      return { dialogue: '우리 고양이 액자를 왜 멋대로 뒤지세요?! 기분 나쁘네 진짜!', emotion: 'defensive', mental_damage: 8, bpm: 108, contradiction_hit: false };
+      if (isLazy) return { dialogue: `증거만 툭 던지면 다예요? ${ev.name}이 제 어떤 말과 모순되는지 논리적으로 설명해 보시라고요!`, emotion: 'calm', mental_damage: -4, bpm: 78, contradiction_hit: false };
+
+      if (evidenceId === 'uv_cream') {
+        if (!state.lies.has('sweet') && !state.lies.has('alibi')) {
+          return { dialogue: '냉장고에 지문이 좀 묻을 수도 있죠! 내가 언제 냉장고 근처에도 안 갔다고 했나요? 앞뒤가 안 맞네!', emotion: 'defensive', mental_damage: 4, bpm: 92, contradiction_hit: false };
+        }
+        return { dialogue: '어... UV 생크림 지문?! 아니 단 거 안 먹는다고 한 건 맞지만... 커피에 살짝 찍어 본 거라니까요! 멜론은 안 먹었어요!', emotion: 'nervous', mental_damage: 22, bpm: 124, contradiction_hit: true };
+      }
+      if (evidenceId === 'clip') {
+        if (!state.lies.has('alibi') && !q.includes('출입') && !q.includes('알리바이') && !q.includes('탕비실')) {
+          return { dialogue: '내 클립이 배수구에 빠졌나 보죠. 그게 어쨌다는 거예요? 제 사번 2018-0317 출입기록부터 확인하고 오세요!', emotion: 'defensive', mental_damage: 6, bpm: 102, contradiction_hit: false, revealed_clue: '박철수 사번: 2018-0317 (뒤 3자리: 317)' };
+        }
+        return { dialogue: '헉, 내 P.C.S 클립이 왜 탕비실 배수구에...! 아, 제 사번 2018-0317 출입 기록 떼보시라고요! 7시엔 자리였다니까요!', emotion: 'angry', mental_damage: 22, bpm: 130, contradiction_hit: true, revealed_clue: '박철수 사번: 2018-0317 (뒤 3자리: 317)' };
+      }
+      if (evidenceId === 'receipt') {
+        if (!state.lies.has('sweet')) {
+          return { dialogue: '편의점에서 생크림 좀 살 수도 있죠! 내가 언제 생크림 싫어한다고 했어요? 헛다리 짚으시네!', emotion: 'calm', mental_damage: 3, bpm: 88, contradiction_hit: false };
+        }
+        return { dialogue: '미친... 물에 젖은 영수증을 어떻게 복원했어요?! 단 거 싫어한다곤 했지만 그건... 그냥 야근 간식이었다고요!', emotion: 'nervous', mental_damage: 24, bpm: 136, contradiction_hit: true };
+      }
+      if (evidenceId === 'rind') {
+        if (!state.lies.has('locker')) {
+          return { dialogue: '내 404 사물함을 영장도 없이 땄어요?! 누가 몰래 넣어둔 거겠죠! 내가 거기 뭐가 있는지 알았겠어요?', emotion: 'angry', mental_damage: 8, bpm: 118, contradiction_hit: false };
+        }
+        return { dialogue: '잠깐만요!! 커피밖에 없다곤 했지만... 그 멜론 껍질은 누가 내 404 사물함에 몰래 넣어둔 거예요!!', emotion: 'angry', mental_damage: 26, bpm: 146, contradiction_hit: true };
+      }
+      return { dialogue: '우리 고양이 멜론이 액자를 왜 멋대로 뒤지세요?! 08월 15일 광복절 생일이라 아끼는 건데!', emotion: 'defensive', mental_damage: 6, bpm: 108, contradiction_hit: false, revealed_clue: '고양이 멜론이 생일: 0815' };
     }
-    const q = userText.toLowerCase();
-    if ((q.includes('사번') || q.includes('출입') || q.includes('기록') || q.includes('알리바이')) && (q.includes('확인') || q.includes('대조') || state.foundEvidence.has('clip'))) {
-      return { dialogue: '답답하시네! 제 사번 2018-0317로 12층 출입기록 조회해 보시라고요! 억울해서 미치겠네!', emotion: 'angry', mental_damage: 8, bpm: 112, contradiction_hit: false, revealed_clue: '박철수 사번: 2018-0317 (뒤 3자리: 317)' };
+
+    // Lie-Extraction Triggers (No Evidence)
+    if (q.includes('7시') || q.includes('19시') || q.includes('탕비실') || q.includes('어디') || q.includes('알리바이') || q.includes('행적')) {
+      const clue = (q.includes('사번') || q.includes('출입') || q.includes('기록') || q.includes('확인') || state.foundEvidence.has('clip'))
+        ? '박철수 사번: 2018-0317 (뒤 3자리: 317)' : '';
+      return {
+        dialogue: clue
+          ? '어제 19시엔 제 자리에서 야근했지 12층 탕비실엔 발도 안 들였습니다! 못 믿겠으면 제 사번 2018-0317 출입기록 떼보세요!'
+          : '어제 19시엔 제 자리에서 야근했지 12층 탕비실엔 근처도 안 갔습니다! 확실한 물증도 없이 사람 잡지 마세요.',
+        emotion: 'calm', mental_damage: 0, bpm: 84, contradiction_hit: false, stated_lie: 'alibi', revealed_clue: clue
+      };
+    }
+    if (q.includes('생크림') || q.includes('단 ') || q.includes('단거') || q.includes('달달') || q.includes('간식') || q.includes('편의점')) {
+      return {
+        dialogue: '전 당뇨 기운이 있어서 단 걸 질색합니다. 생크림이나 달달한 멜론 같은 건 입에도 안 대요!',
+        emotion: 'calm', mental_damage: 0, bpm: 86, contradiction_hit: false, stated_lie: 'sweet'
+      };
+    }
+    if (q.includes('사물함') || q.includes('404') || q.includes('껍질') || q.includes('숨')) {
+      return {
+        dialogue: '제 404 사물함엔 서류랑 원두 커피가루밖에 없습니다! 남의 사물함을 왜 의심하세요?',
+        emotion: 'defensive', mental_damage: 0, bpm: 92, contradiction_hit: false, stated_lie: 'locker'
+      };
     }
     if (q.includes('사번')) {
-      return { dialogue: '남의 사번은 왜 물어요? 개인정보 보호법 모르세요? 확실한 명분 없으면 입 안 엽니다.', emotion: 'calm', mental_damage: -5, bpm: 78, contradiction_hit: false };
+      return { dialogue: '개인정보를 왜 그냥 알려줘요? 제 알리바이나 출입기록 대조할 명분부터 대시든가요!', emotion: 'calm', mental_damage: -5, bpm: 78, contradiction_hit: false };
     }
     if (q.includes('고양이') || q.includes('생일') || q.includes('멜론이')) {
-      return { dialogue: '우리 고양이 멜론이 생일은 08월 15일 맞는데요, 애 생일이 멜론 사건이랑 무슨 상관입니까?', emotion: 'defensive', mental_damage: 6, bpm: 98, contradiction_hit: false, revealed_clue: '고양이 멜론이 생일: 0815' };
+      return { dialogue: '우리 고양이 멜론이 생일은 08월 15일 광복절 맞는데요, 애 생일이 멜론 사건이랑 무슨 상관입니까?', emotion: 'defensive', mental_damage: 4, bpm: 98, contradiction_hit: false, revealed_clue: '고양이 멜론이 생일: 0815' };
     }
     const tail = apiErrorDetail ? ` (※ API 오류: ${apiErrorDetail})` : '';
     return {
-      dialogue: '형사님, 그런 허접한 떠보기로 제가 넘어갈 것 같아요? 확실한 물증을 가져오세요. 변호사 곧 옵니다.' + tail,
+      dialogue: '형사님, 그런 허접한 떠보기로 제가 넘어갈 것 같아요? 알리바이든 식성이든 제대로 물어보시든가요. 변호사 곧 옵니다.' + tail,
       emotion: 'calm', mental_damage: -5, bpm: 76, contradiction_hit: false
     };
   }
@@ -1637,17 +1782,26 @@
   async function handleTurn(text, evidenceId = null) {
     if (state.busy || state.ended) return;
     const clean = text.trim();
-    if (!clean && !evidenceId) return;
+    const attached = evidenceId || state.attachedEvidence;
+    if (!clean) {
+      if (attached) {
+        sfx(220, 0.12, 'sawtooth');
+        flash('증거만 던지지 말고 추궁할 말을 입력하세요!', true, false);
+        $('user-input').focus();
+      }
+      return;
+    }
 
     ensureAudio();
     state.busy = true;
     $('send-btn').disabled = true;
     $('user-input').value = '';
+    clearAttachment();
 
     try {
-      const label = evidenceId ? `[증거 제시: ${EVIDENCE_DB[evidenceId].name}] ${clean}` : clean;
+      const label = attached ? `[증거 첨부: ${EVIDENCE_DB[attached].name}] ${clean}` : clean;
       addLog('player', label);
-      if (evidenceId) { slamSfx(); flash('📁 증거 투척!', false, true); }
+      if (attached) { slamSfx(); flash('📎 증거 첨부 추궁!', false, true); }
 
       if (state.apiKey) {
         clearInterval(typeTimer);
@@ -1655,26 +1809,56 @@
       }
 
       const res = state.apiKey
-        ? await liveGeminiEvaluate(clean, evidenceId)
-        : offlineEvaluate(clean, evidenceId);
+        ? await liveGeminiEvaluate(clean, attached)
+        : offlineEvaluate(clean, attached);
 
-      if (evidenceId) state.presentedEvidence.add(evidenceId);
+      if (attached) state.presentedEvidence.add(attached);
 
-      // Phase-Lock: 스모킹 건(압수폰) 제시 전에는 멘탈이 15% 이하로 떨어지지 않음 (조기 자백 방지)
-      const hasSmokingGun = evidenceId === 'phone_smoking' || state.presentedEvidence.has('phone_smoking');
+      // 1) 거짓 증언 자동 감지 및 기록
+      const dlg = res.dialogue || '';
+      const detectedLies = [];
+      if (res.stated_lie) detectedLies.push(res.stated_lie);
+      if ((dlg.includes('탕비실') || dlg.includes('자리에') || dlg.includes('야근')) && (dlg.includes('안 갔') || dlg.includes('안 들') || dlg.includes('근처도') || dlg.includes('자리였'))) detectedLies.push('alibi');
+      if ((dlg.includes('생크림') || dlg.includes('단 거') || dlg.includes('단 걸') || dlg.includes('당뇨')) && (dlg.includes('안 먹') || dlg.includes('질색') || dlg.includes('입에도') || dlg.includes('싫어'))) detectedLies.push('sweet');
+      if ((dlg.includes('404') || dlg.includes('사물함')) && (dlg.includes('커피') || dlg.includes('서류'))) detectedLies.push('locker');
+
+      let newLieAdded = false;
+      detectedLies.forEach(lk => {
+        if (!state.lies.has(lk)) { state.lies.add(lk); newLieAdded = true; }
+      });
+
+      // 2) Phase-Lock + Final Stand (최후의 발악) 규칙 적용
+      const isSmokingTurn = attached === 'phone_smoking';
+      const hasSmokingGun = isSmokingTurn || state.presentedEvidence.has('phone_smoking');
       let dmg = Number(res.mental_damage) || 0;
-      if (!hasSmokingGun && dmg > 25) dmg = 22;
       let nextMental = Math.max(0, Math.min(100, state.mental - dmg));
-      if (!hasSmokingGun && nextMental < 15) {
-        nextMental = 15;
-        if (res.emotion === 'broken') res.emotion = 'angry';
-        if (!res.dialogue.includes('증거') && !res.dialogue.includes('변호사')) {
-          res.dialogue += ' 하지만 내가 직접 먹었다는 결정적 증거(스모킹 건) 없인 절대 자백 못 합니다!';
+
+      if (!hasSmokingGun) {
+        if (dmg > 26) dmg = 26;
+        nextMental = Math.max(15, Math.min(100, state.mental - dmg));
+        if (nextMental === 15 && res.emotion === 'broken') res.emotion = 'angry';
+      } else if (isSmokingTurn && !state.finalStand) {
+        // 스모킹 건 첫 제시 시: 즉시 자백하지 않고 멘탈 10%에서 최후의 발악 돌입!
+        state.finalStand = true;
+        nextMental = Math.min(Math.max(10, nextMental), 10);
+        res.emotion = 'angry';
+        res.contradiction_hit = true;
+        if (!dlg.includes('합성') && !dlg.includes('조작')) {
+          res.dialogue = '잠깐만요!! 그 사진이랑 카톡... AI 딥페이크 합성 아니에요?! 김대리가 나 엿 먹이려고 조작한 거라고요!! 결정적 정황을 논리적으로 대보시라고요!';
+        }
+        addMemo('🔥 [최후의 발악] 박철수가 셀카·카톡을 "합성/조작"이라 우기는 중! 영수증·지문·사물함 껍질·시간대로 논파하라!');
+      } else if (state.finalStand) {
+        // 최후의 발악 중 논리 반박 성공 시 0%로 완전 붕괴
+        if (res.contradiction_hit || dmg >= 15) {
+          nextMental = 0;
+          res.emotion = 'broken';
+        } else {
+          nextMental = Math.max(10, nextMental);
         }
       }
       res.mental_damage = state.mental - nextMental;
 
-      // 대사 속 핵심 단서(317, 0815) 자동 수첩 기록 보강
+      // 3) 대사 속 핵심 단서(317, 0815) 자동 수첩 기록 보강
       if (!res.revealed_clue) {
         if (res.dialogue.includes('317')) res.revealed_clue = '박철수 사번: 2018-0317 (뒤 3자리 317)';
         else if (res.dialogue.includes('0815') || res.dialogue.includes('8월 15일') || res.dialogue.includes('08월 15일')) {
@@ -1686,9 +1870,15 @@
       state.mental = nextMental;
       state.bpm = res.bpm || state.bpm;
 
-      if (res.contradiction_hit) {
+      if (state.finalStand && isSmokingTurn) {
         slamSfx();
-        flash(`🔥 CRITICAL 모순! (-${res.mental_damage})`, false, true);
+        flash('⚠️ 최후의 발악! 합성 주장을 논파하라!', false, true);
+      } else if (res.contradiction_hit) {
+        slamSfx();
+        flash(`🔥 CRITICAL 모순 저격! (-${res.mental_damage})`, false, true);
+      } else if (newLieAdded) {
+        sfx(720, 0.12);
+        flash('💬 거짓 증언 확보! (수첩 기록)', true, false);
       } else if (res.mental_damage < 0) {
         sfx(220, 0.16, 'sawtooth');
         flash(`😤 역관광! 멘탈 회복 (+${Math.abs(res.mental_damage)})`, true, false);
@@ -1764,6 +1954,26 @@
   $('btn-evidence').addEventListener('click', () => { renderEvidenceList(); openModal('modal-evidence'); });
   $('btn-phone').addEventListener('click', () => openModal('modal-phone'));
   $('btn-notebook').addEventListener('click', () => { renderNotebook(); openModal('modal-notebook'); });
+  $('btn-detective-hint').addEventListener('click', () => {
+    sfx(600, 0.06);
+    const hb = $('hint-box');
+    let msg = '';
+    if (state.finalStand) {
+      msg = '💡 <b>[최후의 일격]</b> 박철수가 셀카를 합성이라고 우기고 있습니다. <b>18:55 영수증, UV 생크림 지문, 사물함 404 멜론 껍질</b> 등 실제 물증과 시간대를 직접 언급해 합성 주장을 깨부수세요!';
+    } else if (state.foundEvidence.size === 0) {
+      msg = '💡 <b>[현장 수색]</b> 우측 상단 <b>🔍</b> 버튼으로 12층 복도와 탕비실에 들어가 서랍(UV 손전등), 배수구(3회 탭), 쓰레기통, 냉장고(UV 드래그)를 조사하세요.';
+    } else if (state.lies.size === 0) {
+      msg = '💡 <b>[거짓 증언 유도]</b> 증거만 들이밀면 발뺌합니다! 먼저 채팅으로 <b>"어제 19시(7시)에 어디 있었냐"</b> 또는 <b>"생크림/단 음식 좋아하냐"</b>고 물어 거짓 증언을 확보하세요.';
+    } else if (!state.lockerUnlocked) {
+      msg = '💡 <b>[사물함 #404]</b> 냉장고 UV 메모에 힌트가 있습니다. 박철수에게 <b>출입기록 대조나 알리바이 확인</b>을 언급해 사번 뒤 3자리를 캐낸 뒤 복도 사물함을 여세요.';
+    } else if (!state.phoneUnlocked) {
+      msg = '💡 <b>[압수 스마트폰]</b> 쓰레기통 영수증을 서류철에서 <b>열복원(68~78°C)</b>해 고양이 생일을 찾고, 사물함 속 고양이 액자 뒷면의 <b>+1 암호 규칙</b>을 적용해 폰 잠금을 푸세요.';
+    } else {
+      msg = '💡 <b>[마무리]</b> 압수폰에서 확보한 <b>[스모킹 건]</b>을 서류철에서 <b>첨부(📎)</b>한 뒤, 직접 추궁 멘트를 써서 박철수를 코너로 몰아넣으세요!';
+    }
+    hb.innerHTML = msg;
+    hb.style.display = 'block';
+  });
   $('btn-fmv').addEventListener('click', () => { renderFmvStudio(); openModal('modal-fmv'); });
   $('btn-settings').addEventListener('click', () => { $('api-key-input').value = state.apiKey; openModal('modal-settings'); });
   $('btn-tts').addEventListener('click', () => {
@@ -1796,7 +2006,7 @@
     if (k) { state.apiKey = k; localStorage.setItem('melon404_gemini_key', k); }
     closeModal('modal-start');
     updateHud();
-    const opening = '형사님, 저 진짜 억울합니다. 300만 원짜리 회장님 황금 멜론을 제가 왜 먹어요? 15턴 뒤에 변호사 오면 바로 나갈 거니까 확실한 증거부터 대세요.';
+    const opening = '형사님, 저 진짜 억울합니다. 300만 원짜리 회장님 황금 멜론을 제가 왜 먹어요? 16턴 뒤에 변호사 오면 바로 나갈 거니까 확실한 증거부터 대세요.';
     showDialogue(opening, 'calm');
     addLog('suspect', opening);
   });
@@ -1822,12 +2032,15 @@
 
   window.resetGame = function resetGame() {
     closeModal('ending-modal');
-    state.turns = 15; state.mental = 100; state.bpm = 74; state.emotion = 'calm';
+    state.turns = 16; state.mental = 100; state.bpm = 74; state.emotion = 'calm';
     state.busy = false; state.ended = false;
     state.hasUvTool = false; state.uvOn = false; state.drainTaps = 0;
     state.receiptRestored = false; state.lockerUnlocked = false; state.dials = [0,0,0];
     state.phoneUnlocked = false; state.pinInput = '';
-    state.foundEvidence.clear(); state.presentedEvidence.clear(); state.memos.clear(); state.history = [];
+    state.foundEvidence.clear(); state.presentedEvidence.clear(); state.lies.clear(); state.memos.clear(); state.history = [];
+    state.attachedEvidence = null; state.finalStand = false;
+    clearAttachment();
+    if ($('hint-box')) $('hint-box').style.display = 'none';
 
     $('pantry-vp').classList.remove('uv-on');
     $('btn-uv-toggle').disabled = true;
