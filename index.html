@@ -1324,22 +1324,32 @@
     }
   }
 
-  async function callGeminiModel(model, apiKey, bodyObj) {
+  async function callGeminiModel(model, apiKey, bodyObj, timeoutMs = 10000) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyObj)
-    });
-    if (!res.ok) {
-      let detail = `HTTP ${res.status}`;
-      try {
-        const errJson = await res.json();
-        if (errJson?.error?.message) detail += ` (${errJson.error.message.slice(0, 90)})`;
-      } catch (_) {}
-      throw new Error(detail);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyObj),
+        signal: ctrl.signal
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson?.error?.message) detail += ` (${errJson.error.message.slice(0, 90)})`;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return await res.json();
+    } catch (err) {
+      if (err.name === 'AbortError') throw new Error(`시간 초과(${Math.round(timeoutMs/1000)}초)`);
+      throw err;
+    } finally {
+      clearTimeout(timer);
     }
-    return await res.json();
   }
 
   async function testGeminiConnection(rawKey, statusEl) {
@@ -1407,10 +1417,15 @@
     const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 이미 제시된 증거: ${[...state.presentedEvidence].join(',') || '없음'}\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
 
     const key = cleanApiKey(state.apiKey);
-    const bodyObj = {
+    const baseBody = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.85 },
+      generationConfig: {
+        responseMimeType: 'application/json',
+        temperature: 0.85,
+        maxOutputTokens: 450,
+        thinkingConfig: { thinkingBudget: 0 }
+      },
       safetySettings: [
         { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
         { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
@@ -1422,9 +1437,14 @@
     const modelsToTry = [state.activeModel, ...GEMINI_MODELS.filter(m => m !== state.activeModel)];
     const errors = [];
 
-    for (const model of modelsToTry) {
+    for (let i = 0; i < modelsToTry.length; i++) {
+      const model = modelsToTry[i];
+      $('dialogue-text').textContent = `박철수가 대답을 고르는 중... (${i + 1}/${modelsToTry.length} · ${model.replace('gemini-', '')})`;
       try {
-        const data = await callGeminiModel(model, key, bodyObj);
+        const bodyObj = model.includes('pro')
+          ? { ...baseBody, generationConfig: { responseMimeType: 'application/json', temperature: 0.85, maxOutputTokens: 450 } }
+          : baseBody;
+        const data = await callGeminiModel(model, key, bodyObj, 10000);
         const p = extractJsonResponse(data);
         if (state.activeModel !== model) {
           state.activeModel = model;
@@ -1493,43 +1513,47 @@
     $('send-btn').disabled = true;
     $('user-input').value = '';
 
-    const label = evidenceId ? `[증거 제시: ${EVIDENCE_DB[evidenceId].name}] ${clean}` : clean;
-    addLog('player', label);
-    if (evidenceId) { slamSfx(); flash('📁 증거 투척!', false, true); }
+    try {
+      const label = evidenceId ? `[증거 제시: ${EVIDENCE_DB[evidenceId].name}] ${clean}` : clean;
+      addLog('player', label);
+      if (evidenceId) { slamSfx(); flash('📁 증거 투척!', false, true); }
 
-    if (state.apiKey) {
-      clearInterval(typeTimer);
-      $('dialogue-text').textContent = '박철수가 표정을 굳히며 대답을 고르는 중...';
+      if (state.apiKey) {
+        clearInterval(typeTimer);
+        $('dialogue-text').textContent = '박철수가 표정을 굳히며 대답을 고르는 중...';
+      }
+
+      const res = state.apiKey
+        ? await liveGeminiEvaluate(clean, evidenceId)
+        : offlineEvaluate(clean, evidenceId);
+
+      if (evidenceId) state.presentedEvidence.add(evidenceId);
+
+      state.turns -= 1 + (res.extraPenalty || 0);
+      state.mental = Math.max(0, Math.min(100, state.mental - (res.mental_damage || 0)));
+      state.bpm = res.bpm || state.bpm;
+
+      if (res.contradiction_hit) {
+        slamSfx();
+        flash(`🔥 CRITICAL 모순! (-${res.mental_damage})`, false, true);
+      } else if (res.mental_damage < 0) {
+        sfx(220, 0.16, 'sawtooth');
+        flash(`😤 역관광! 멘탈 회복 (+${Math.abs(res.mental_damage)})`, true, false);
+      }
+
+      if (res.revealed_clue) addMemo('💬 취조 획득: ' + res.revealed_clue);
+
+      showRealPhoto(state.mental <= 0 ? 'broken' : res.emotion);
+      showDialogue(res.dialogue, res.emotion);
+      addLog('suspect', `${res.dialogue} (멘탈 ${res.mental_damage >= 0 ? '-' + res.mental_damage : '+' + Math.abs(res.mental_damage)})`);
+      updateHud();
+    } catch (e) {
+      showDialogue('잠시 통신이 끊겼습니다. 다시 질문해 주세요. (오류: ' + (e.message || e) + ')', 'defensive');
+    } finally {
+      state.busy = false;
+      $('send-btn').disabled = false;
+      checkEnding();
     }
-
-    const res = state.apiKey
-      ? await liveGeminiEvaluate(clean, evidenceId)
-      : offlineEvaluate(clean, evidenceId);
-
-    if (evidenceId) state.presentedEvidence.add(evidenceId);
-
-    state.turns -= 1 + (res.extraPenalty || 0);
-    state.mental = Math.max(0, Math.min(100, state.mental - (res.mental_damage || 0)));
-    state.bpm = res.bpm || state.bpm;
-
-    if (res.contradiction_hit) {
-      slamSfx();
-      flash(`🔥 CRITICAL 모순! (-${res.mental_damage})`, false, true);
-    } else if (res.mental_damage < 0) {
-      sfx(220, 0.16, 'sawtooth');
-      flash(`😤 역관광! 멘탈 회복 (+${Math.abs(res.mental_damage)})`, true, false);
-    }
-
-    if (res.revealed_clue) addMemo('💬 취조 획득: ' + res.revealed_clue);
-
-    showRealPhoto(state.mental <= 0 ? 'broken' : res.emotion);
-    showDialogue(res.dialogue, res.emotion);
-    addLog('suspect', `${res.dialogue} (멘탈 ${res.mental_damage >= 0 ? '-' + res.mental_damage : '+' + Math.abs(res.mental_damage)})`);
-    updateHud();
-
-    state.busy = false;
-    $('send-btn').disabled = false;
-    checkEnding();
   }
 
   function checkEnding() {
