@@ -441,8 +441,8 @@
   <!-- Top Minimal HUD -->
   <div id="hud-top">
     <div class="hud-box">
-      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v7</span></div>
-      <div class="turn-sub">변호사 도착까지 <b id="turn-count">12</b>턴</div>
+      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v8</span></div>
+      <div class="turn-sub">변호사 도착까지 <b id="turn-count">15</b>턴</div>
       <div id="ai-mode-pill" class="ai-pill off">API 키 미연결</div>
     </div>
 
@@ -1533,19 +1533,25 @@
       ? `\n[형사가 방금 테이블에 내리친 증거]: ${EVIDENCE_DB[evidenceId].name} (${EVIDENCE_DB[evidenceId].frontText || '18:55 생크림·스푼 구매 영수증 및 고양이 멜론이 생일 0815 메모'})`
       : '';
 
+    const hasSmoking = evidenceId === 'phone_smoking' || state.presentedEvidence.has('phone_smoking');
+    const hasRind = evidenceId === 'rind' || state.presentedEvidence.has('rind');
     const systemPrompt = `너는 한국 범죄 느와르 취조 게임의 용의자 '박철수 과장(41세, 총무팀)'이다.
 [진실]
 - 어제 19:15 12층 탕비실 냉장고에서 회장님의 300만 원짜리 황금 유바리 멜론을 18:55에 산 편의점 스프레이 생크림에 찍어 반 통이나 파먹었다.
-- 먹다 남은 껍질은 네 복도 개인 사물함(#404)에 커피가루로 덮어 숨겼다.
+- 먹다 남은 껍질은 복도 개인 사물함(#404)에 커피가루로 덮어 숨겼다.
 - 네 사번은 '2018-0317' (뒤 3자리: 317)이고, 사물함 #404 비밀번호도 317이다.
-- 네 고양이 이름은 '멜론이', 생일은 08월 15일(0815)이며, 폰 비번은 각 자리에 +1씩 더한 1926이다.
+- 네 고양이 이름은 '멜론이', 생일은 08월 15일(광복절, 0815)이며, 스마트폰 비번은 각 자리에 +1씩 더한 1926이다.
 
-[하드코어 심리전 규칙 — 매우 중요]
-1. 초반엔 엄청나게 뻔뻔하고 교활하며, 형사를 역으로 비꼬고 가스라이팅하라 ("형사님, 심증으로 직장인 잡아두면 직권남용인 거 아시죠?").
-2. 형사가 증거도 없이 대충 "네가 먹었지?", "자백해"라고 우기면 절대 무너지지 말고 오히려 비웃으며 mental_damage를 -5(멘탈 회복)로 줘라.
-3. [사번 317 방어 로직]: 형사가 그냥 "사번 뭐예요?"라고 대놓고 물으면 "개인정보인데 왜 알려줘요? 인사팀에 공문 보내세요"라며 철벽 쳐라. 단, 형사가 '배수구 클립(P.C.S)'을 제시했거나, '총무팀 출입기록/알리바이 대조/사원증 확인' 같은 그럴듯한 수사 논리로 유도신문하면 당황해서 무심코 "아니 제 사번 2018-0317 출입 기록 떼보시면 되잖아요!"처럼 사번(317)을 흘려라(그때 revealed_clue에 "박철수 사번: 2018-0317 (뒤 3자리 317)"을 적어라).
-4. 구체적인 증거(UV 생크림 지문, 배수구 클립 P.C.S, 복원된 영수증, 사물함 멜론 껍질, 압수폰 스모킹 건)로 네 거짓말의 모순을 찌르면 contradiction_hit을 true로 하고 크게 당황(nervous/angry)하거나 오열(broken)하며 mental_damage를 20~65 사이로 줘라.
-5. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
+[가장 중요한 게임 밸런스 & 심리전 규칙]
+1. [조기 자백 절대 금지]: 형사가 [스모킹 건(압수폰 셀카/카톡)]을 제시하기 전에는 절대 완전히 자백하지 마라! UV 지문, 클립, 영수증, 멜론 껍질 같은 중간 증거에는 크게 당황하고 변명(nervous/angry)하되, mental_damage는 10~22 사이로만 주고 "그것만으론 내가 먹었다는 직접 증거가 안 돼요!"라며 끝까지 버텨라. 오직 [스모킹 건]이 제시됐을 때만 broken 상태로 오열하며 완전 자백(mental_damage: 65)하라.
+2. [사번(2018-0317) 알아내는 패턴 — 반드시 지켜라]:
+   - 형사가 '배수구 클립(P.C.S)'을 제시하거나, 대화에서 '출입기록 / 알리바이 / 근태 / 사원증 / 입사 / 결백 증명' 중 하나라도 언급하며 유도하면, 결백을 주장하려다 무심코 "아니 제 사번 2018-0317 출입기록 떼보시면 7시에 자리였던 거 나온다니까요!"라고 사번(2018-0317)을 반드시 말하라! (그리고 revealed_clue에 "박철수 사번: 2018-0317 (뒤 3자리 317)"을 적어라.)
+   - 형사가 그냥 대놓고 "사번 뭐예요?"라고만 물으면 무조건 입 닫지 말고, 힌트를 섞어 받아쳐라: "개인정보를 왜 그냥 알려줘요? 제 출입기록이나 알리바이 대조할 정당한 명분이나 물증부터 대시든가요!"
+3. [고양이 생일(08월 15일) 알아내는 패턴 — 반드시 지켜라]:
+   - 형사가 '고양이 / 멜론이 / 반려동물 / 생일 / 액자'를 언급하거나 [고양이 액자] 증거를 제시하면, 고양이 자랑에 잠시 경계심이 풀려 "우리 멜론이요? 08월 15일 광복절에 태어난 복덩이죠... 아 잠깐, 애 생일이 이 사건이랑 무슨 상관이에요?!"라고 반드시 생일(08월 15일)을 흘려라! (그리고 revealed_clue에 "고양이 멜론이 생일: 0815"를 적어라.)
+4. 형사가 증거도 유도도 없이 대충 "자백해", "네가 먹었지"라고 우기면 비웃으며 mental_damage를 -5로 줘라.
+5. 현재 스모킹건 제시 여부: ${hasSmoking ? '제시됨(자백 가능)' : '미제시(절대 자백 금지, 버텨라)'}, 사물함 멜론껍질 제시 여부: ${hasRind ? '제시됨' : '미제시'}.
+6. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
 {"dialogue":"찰진 한국어 2~3문장","emotion":"calm|nervous|defensive|angry|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
 
     const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('\n');
@@ -1654,8 +1660,30 @@
 
       if (evidenceId) state.presentedEvidence.add(evidenceId);
 
+      // Phase-Lock: 스모킹 건(압수폰) 제시 전에는 멘탈이 15% 이하로 떨어지지 않음 (조기 자백 방지)
+      const hasSmokingGun = evidenceId === 'phone_smoking' || state.presentedEvidence.has('phone_smoking');
+      let dmg = Number(res.mental_damage) || 0;
+      if (!hasSmokingGun && dmg > 25) dmg = 22;
+      let nextMental = Math.max(0, Math.min(100, state.mental - dmg));
+      if (!hasSmokingGun && nextMental < 15) {
+        nextMental = 15;
+        if (res.emotion === 'broken') res.emotion = 'angry';
+        if (!res.dialogue.includes('증거') && !res.dialogue.includes('변호사')) {
+          res.dialogue += ' 하지만 내가 직접 먹었다는 결정적 증거(스모킹 건) 없인 절대 자백 못 합니다!';
+        }
+      }
+      res.mental_damage = state.mental - nextMental;
+
+      // 대사 속 핵심 단서(317, 0815) 자동 수첩 기록 보강
+      if (!res.revealed_clue) {
+        if (res.dialogue.includes('317')) res.revealed_clue = '박철수 사번: 2018-0317 (뒤 3자리 317)';
+        else if (res.dialogue.includes('0815') || res.dialogue.includes('8월 15일') || res.dialogue.includes('08월 15일')) {
+          res.revealed_clue = '고양이 멜론이 생일: 0815';
+        }
+      }
+
       state.turns -= 1 + (res.extraPenalty || 0);
-      state.mental = Math.max(0, Math.min(100, state.mental - (res.mental_damage || 0)));
+      state.mental = nextMental;
       state.bpm = res.bpm || state.bpm;
 
       if (res.contradiction_hit) {
@@ -1768,7 +1796,7 @@
     if (k) { state.apiKey = k; localStorage.setItem('melon404_gemini_key', k); }
     closeModal('modal-start');
     updateHud();
-    const opening = '형사님, 저 진짜 억울합니다. 300만 원짜리 회장님 황금 멜론을 제가 왜 먹어요? 12턴 뒤에 변호사 오면 바로 나갈 거니까 확실한 증거부터 대세요.';
+    const opening = '형사님, 저 진짜 억울합니다. 300만 원짜리 회장님 황금 멜론을 제가 왜 먹어요? 15턴 뒤에 변호사 오면 바로 나갈 거니까 확실한 증거부터 대세요.';
     showDialogue(opening, 'calm');
     addLog('suspect', opening);
   });
@@ -1794,7 +1822,7 @@
 
   window.resetGame = function resetGame() {
     closeModal('ending-modal');
-    state.turns = 12; state.mental = 100; state.bpm = 74; state.emotion = 'calm';
+    state.turns = 15; state.mental = 100; state.bpm = 74; state.emotion = 'calm';
     state.busy = false; state.ended = false;
     state.hasUvTool = false; state.uvOn = false; state.drainTaps = 0;
     state.receiptRestored = false; state.lockerUnlocked = false; state.dials = [0,0,0];
