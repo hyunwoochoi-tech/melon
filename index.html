@@ -332,6 +332,98 @@
     }
     .text-field:focus { border-color: var(--cyan); }
     .fmv-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-radius: 9px; background: rgba(255,255,255,0.05); margin-bottom: 7px; font-size: 12px; }
+  
+    /* ===== v5 Full-Screen 1st-Person Exploration Stage ===== */
+    #explore-stage {
+      position: absolute; inset: 0; z-index: 12;
+      background: #06090f; display: none; overflow: hidden;
+      touch-action: none;
+    }
+    #explore-stage.active { display: block; }
+    .scene-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transition: opacity 0.35s ease, transform 0.4s ease;
+      z-index: 1; pointer-events: none;
+    }
+    .scene-svg-fallback {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+    #explore-uv-mask {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      transition: opacity 0.25s ease; z-index: 6;
+      background: radial-gradient(circle 86px at var(--uv-x, 50%) var(--uv-y, 50%),
+        rgba(168,85,247,0.16) 0%, rgba(88,28,135,0.42) 52%, rgba(2,4,10,0.96) 100%);
+    }
+    #explore-stage.uv-on #explore-uv-mask { opacity: 1; }
+
+    .fp-hotspot {
+      position: absolute; z-index: 8; background: transparent;
+      border: 1px solid rgba(56,189,248,0.0); border-radius: 12px;
+      cursor: pointer; transition: background 0.18s, border-color 0.18s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fp-hotspot:active {
+      background: rgba(56,189,248,0.18);
+      border-color: rgba(56,189,248,0.55);
+    }
+    .fp-tag {
+      padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+      background: rgba(8,12,20,0.78); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      pointer-events: none; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .fp-uv-clue {
+      position: absolute; z-index: 9; opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease;
+      padding: 7px 11px; border-radius: 10px;
+      background: rgba(88,28,135,0.55); border: 1.5px dashed #d8b4fe;
+      color: #f3e8ff; font-size: 12.5px; font-weight: 900;
+      text-shadow: 0 0 12px #a855f7, 0 0 22px #c084fc;
+      box-shadow: 0 0 24px rgba(168,85,247,0.45);
+    }
+    .fp-uv-clue.revealed { opacity: 1; pointer-events: auto; cursor: pointer; }
+
+    /* Floating Locker Dial in 1st-Person View */
+    #fp-locker-dial {
+      position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%);
+      z-index: 10; width: 240px; padding: 14px; border-radius: 16px;
+      background: rgba(9, 13, 22, 0.86); border: 1px solid rgba(245,158,11,0.45);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      text-align: center; display: none;
+    }
+
+    /* Bottom 1st-Person Exploration Dock */
+    #explore-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 18;
+      padding: 10px 10px calc(12px + var(--safe-bottom));
+      background: linear-gradient(180deg, transparent 0%, rgba(5,8,13,0.88) 24%, rgba(5,8,13,0.98) 100%);
+      display: none; flex-direction: column; gap: 8px;
+    }
+    #explore-dock.active { display: flex; }
+    #explore-msg-box {
+      background: rgba(10,14,22,0.86); border: 1px solid rgba(255,255,255,0.16);
+      border-left: 3px solid var(--cyan); border-radius: 10px;
+      padding: 9px 12px; font-size: 13.5px; line-height: 1.48; color: #f1f5f9;
+      min-height: 54px;
+    }
+    .loc-pill {
+      display: inline-block; font-size: 10.5px; font-weight: 800; color: #7dd3fc;
+      margin-bottom: 3px; letter-spacing: 0.4px;
+    }
+    .nav-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      flex: 1; min-width: 78px; height: 40px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(22,30,46,0.92);
+      color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn.back { border-color: rgba(56,189,248,0.5); background: rgba(12,74,110,0.65); }
+    .nav-btn.uv { border-color: rgba(192,132,252,0.6); background: rgba(107,33,168,0.75); }
+    .nav-btn.return { border-color: rgba(239,68,68,0.55); background: rgba(127,29,29,0.75); }
+
   </style>
 </head>
 <body>
@@ -395,6 +487,49 @@
       <button id="send-btn">심문</button>
     </div>
   </div>
+
+  <!-- v5 Full-Screen 1st-Person Exploration Stage -->
+  <div id="explore-stage">
+    <div id="explore-svg-wrap" class="scene-svg-fallback"></div>
+    <img id="explore-photo" class="scene-bg" alt="현장 1인칭 시점" style="opacity:0;" />
+    <div class="cctv-overlay"></div>
+    <div id="explore-hotspots"></div>
+    <div id="explore-uv-mask"></div>
+
+    <!-- 1st-Person Locker #404 Padlock Overlay -->
+    <div id="fp-locker-dial">
+      <div style="font-size:12px; font-weight:800; color:var(--amber); margin-bottom:4px;">🔒 사물함 #404 다이얼 자물쇠</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-bottom:8px;">3자리 비밀번호를 맞추세요</div>
+      <div class="dial-wrap" style="margin:8px 0 10px; gap:10px;">
+        <div class="dial-col">
+          <button class="dial-btn fp-dial-btn" data-d="0" data-dir="1" style="width:48px;height:30px;">▲</button>
+          <div class="dial-num" id="fp-dial-0" style="width:48px;height:46px;font-size:24px;">0</div>
+          <button class="dial-btn fp-dial-btn" data-d="0" data-dir="-1" style="width:48px;height:30px;">▼</button>
+        </div>
+        <div class="dial-col">
+          <button class="dial-btn fp-dial-btn" data-d="1" data-dir="1" style="width:48px;height:30px;">▲</button>
+          <div class="dial-num" id="fp-dial-1" style="width:48px;height:46px;font-size:24px;">0</div>
+          <button class="dial-btn fp-dial-btn" data-d="1" data-dir="-1" style="width:48px;height:30px;">▼</button>
+        </div>
+        <div class="dial-col">
+          <button class="dial-btn fp-dial-btn" data-d="2" data-dir="1" style="width:48px;height:30px;">▲</button>
+          <div class="dial-num" id="fp-dial-2" style="width:48px;height:46px;font-size:24px;">0</div>
+          <button class="dial-btn fp-dial-btn" data-d="2" data-dir="-1" style="width:48px;height:30px;">▼</button>
+        </div>
+      </div>
+      <button class="btn-sm cyan" id="btn-fp-try-locker" style="width:100%;">🔓 자물쇠 열기</button>
+    </div>
+  </div>
+
+  <!-- v5 Bottom 1st-Person Navigation & Narration Dock -->
+  <div id="explore-dock">
+    <div id="explore-msg-box">
+      <div class="loc-pill" id="explore-loc-label">📍 12층 복도</div>
+      <div id="explore-msg-text">12층 복도에 나왔습니다. 왼쪽 탕비실 문이나 오른쪽 사물함 구역으로 이동하세요.</div>
+    </div>
+    <div class="nav-strip" id="explore-nav-strip"></div>
+  </div>
+
 </div>
 
 <!-- 0. Start Briefing & API Key Onboarding Modal -->
@@ -1690,6 +1825,366 @@
     showRealPhoto('calm');
     updateHud(); renderEvidenceList(); renderNotebook();
   };
+
+
+  // ===== v5 Full-Screen 1st-Person Room Navigation Engine =====
+  const SCENE_META = {
+    corridor: {
+      label: '📍 12층 사무실 복도 (야간)',
+      files: ['corridor.jpg', 'corridor.png'],
+      intro: '12층 복도입니다. 왼쪽에 [탕비실] 문이 있고, 오른쪽 벽면을 따라 [총무팀 사물함 #404]가 보입니다.'
+    },
+    pantry: {
+      label: '📍 12층 탕비실 (정면)',
+      files: ['pantry.jpg', 'pantry.png'],
+      intro: '12층 탕비실에 진입했습니다. 왼쪽 [냉장고], 중앙 [싱크대·서랍], 오른쪽 [쓰레기통]을 직접 터치해 조사하세요.'
+    },
+    fridge: {
+      label: '📍 탕비실 냉장고 (클로즈업)',
+      files: ['fridge.jpg', 'fridge.png'],
+      intro: '냉장고 문에 노란 포스트잇이 붙어 있습니다. UV 손전등을 켜고 문과 포스트잇 위를 손가락으로 비춰보세요.'
+    },
+    locker_closed: {
+      label: '📍 복도 사물함 #404 (잠김)',
+      files: ['locker_closed.jpg', 'locker_closed.png'],
+      intro: '박철수 과장의 개인 사물함 #404입니다. 3자리 다이얼 자물쇠가 걸려 있습니다.'
+    },
+    locker_open: {
+      label: '📍 복도 사물함 #404 (개방됨)',
+      files: ['locker_open.jpg', 'locker_open.png'],
+      intro: '사물함이 열렸습니다! 커피가루가 덮인 [황금 멜론 껍질]과 [고양이 액자]를 터치해 수거하세요.'
+    }
+  };
+
+  function getSceneSvg(sceneKey) {
+    if (sceneKey === 'corridor') {
+      return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+        <defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b1018"/><stop offset="100%" stop-color="#141c28"/></linearGradient></defs>
+        <rect width="360" height="640" fill="url(#cbg)"/>
+        <polygon points="0,0 135,190 135,410 0,640" fill="#18212f" stroke="#293548"/>
+        <polygon points="360,0 225,190 225,410 360,640" fill="#151d2a" stroke="#293548"/>
+        <rect x="135" y="190" width="90" height="220" fill="#070a10"/>
+        <polygon points="18,145 92,195 92,470 18,545" fill="#243044" stroke="#475569" stroke-width="2"/>
+        <rect x="34" y="210" width="42" height="72" fill="#0f172a" stroke="#64748b"/>
+        <text x="55" y="308" fill="#cbd5e1" font-size="11" font-weight="800" text-anchor="middle">탕비실</text>
+        <polygon points="258,195 346,145 346,540 258,465" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+        <text x="302" y="310" fill="#f59e0b" font-size="12" font-weight="900" text-anchor="middle">#404</text>
+      </svg>`;
+    }
+    if (sceneKey === 'pantry') {
+      return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+        <rect width="360" height="640" fill="#0f1520"/>
+        <rect x="16" y="170" width="112" height="330" rx="6" fill="#2c3a4f" stroke="#64748b" stroke-width="2"/>
+        <line x1="16" y1="305" x2="128" y2="305" stroke="#64748b" stroke-width="2"/>
+        <rect x="52" y="215" width="32" height="28" fill="#eab308" opacity="0.88"/>
+        <rect x="134" y="330" width="155" height="160" fill="#172030" stroke="#475569" stroke-width="2"/>
+        <ellipse cx="212" cy="340" rx="34" ry="10" fill="#080c12" stroke="#94a3b8"/>
+        <rect x="172" y="366" width="80" height="32" rx="3" fill="#0f172a" stroke="#64748b"/>
+        <polygon points="296,395 346,395 340,490 302,490" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+      </svg>`;
+    }
+    if (sceneKey === 'fridge') {
+      return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+        <defs><linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="50%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+        <rect width="360" height="640" fill="#0a0e14"/>
+        <rect x="26" y="105" width="308" height="440" rx="10" fill="url(#fbg)" stroke="#64748b" stroke-width="2.5"/>
+        <rect x="78" y="195" width="96" height="92" fill="#fde047" opacity="0.92"/>
+        <text x="126" y="232" fill="#1e293b" font-size="11" font-weight="900" text-anchor="middle">총무팀 경고!</text>
+        <text x="126" y="252" fill="#334155" font-size="9.5" font-weight="700" text-anchor="middle">무단 취식 금지</text>
+      </svg>`;
+    }
+    if (sceneKey === 'locker_closed') {
+      return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+        <rect width="360" height="640" fill="#111827"/>
+        <rect x="72" y="70" width="216" height="500" fill="#1f2937" stroke="#475569" stroke-width="3"/>
+        <rect x="142" y="165" width="76" height="38" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+        <text x="180" y="191" fill="#0f172a" font-size="22" font-weight="900" text-anchor="middle">404</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;">
+      <rect width="360" height="640" fill="#0b0f17"/>
+      <rect x="52" y="70" width="256" height="500" fill="#111827" stroke="#475569" stroke-width="3"/>
+      <rect x="52" y="340" width="256" height="16" fill="#334155"/>
+      <circle cx="136" cy="312" r="44" fill="#f59e0b" stroke="#fde047" stroke-width="3"/>
+      <rect x="195" y="258" width="72" height="84" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>
+      <text x="231" y="306" font-size="28" text-anchor="middle">🐱</text>
+    </svg>`;
+  }
+
+  let currentRoom = null; // null = interrogation room
+
+  function setExploreMsg(htmlText) {
+    $('explore-msg-text').innerHTML = htmlText;
+  }
+
+  function loadSceneImage(sceneKey) {
+    const meta = SCENE_META[sceneKey];
+    $('explore-svg-wrap').innerHTML = getSceneSvg(sceneKey);
+    const img = $('explore-photo');
+    img.style.opacity = '0';
+    let idx = 0;
+    function tryNext() {
+      if (idx >= meta.files.length) return;
+      const probe = new Image();
+      probe.onload = () => {
+        if (currentRoom === sceneKey) {
+          img.src = probe.src;
+          img.style.opacity = '1';
+        }
+      };
+      probe.onerror = () => { idx++; tryNext(); };
+      probe.src = meta.files[idx];
+    }
+    tryNext();
+  }
+
+  function enterExplore(sceneKey = 'corridor') {
+    currentRoom = sceneKey;
+    state.uvOn = false;
+    $('explore-stage').classList.remove('uv-on');
+    $('explore-stage').classList.add('active');
+    $('explore-dock').classList.add('active');
+    $('bottom-dock').style.display = 'none';
+    $('scene-badge').style.display = 'none';
+    renderExploreRoom(sceneKey);
+  }
+
+  function exitExplore() {
+    currentRoom = null;
+    state.uvOn = false;
+    $('explore-stage').classList.remove('active', 'uv-on');
+    $('explore-dock').classList.remove('active');
+    $('fp-locker-dial').style.display = 'none';
+    $('bottom-dock').style.display = 'flex';
+    sfx(460, 0.06);
+  }
+
+  function renderExploreRoom(sceneKey) {
+    currentRoom = sceneKey;
+    const meta = SCENE_META[sceneKey];
+    $('explore-loc-label').textContent = meta.label;
+    setExploreMsg(meta.intro);
+    loadSceneImage(sceneKey);
+
+    const hs = $('explore-hotspots');
+    hs.innerHTML = '';
+    $('fp-locker-dial').style.display = 'none';
+    $('explore-stage').classList.remove('uv-on');
+    state.uvOn = false;
+
+    const nav = $('explore-nav-strip');
+    nav.innerHTML = '';
+
+    if (sceneKey === 'corridor') {
+      hs.innerHTML = `
+        <button class="fp-hotspot" id="fp-go-pantry" style="left:2%; top:24%; width:34%; height:52%;"><span class="fp-tag">◀ 탕비실 진입</span></button>
+        <button class="fp-hotspot" id="fp-go-locker" style="left:64%; top:28%; width:34%; height:48%;"><span class="fp-tag">사물함 #404 ▶</span></button>
+      `;
+      $('fp-go-pantry').onclick = () => { sfx(580, 0.07); renderExploreRoom('pantry'); };
+      $('fp-go-locker').onclick = () => { sfx(580, 0.07); renderExploreRoom(state.lockerUnlocked ? 'locker_open' : 'locker_closed'); };
+
+      nav.innerHTML = `
+        <button class="nav-btn" id="nv-pantry">◀ 탕비실</button>
+        <button class="nav-btn" id="nv-locker">사물함 #404 ▶</button>
+        <button class="nav-btn return" id="nv-ret">🚪 취조실 복귀</button>
+      `;
+      $('nv-pantry').onclick = () => { sfx(580, 0.07); renderExploreRoom('pantry'); };
+      $('nv-locker').onclick = () => { sfx(580, 0.07); renderExploreRoom(state.lockerUnlocked ? 'locker_open' : 'locker_closed'); };
+      $('nv-ret').onclick = exitExplore;
+    }
+
+    else if (sceneKey === 'pantry') {
+      hs.innerHTML = `
+        <button class="fp-hotspot" id="fp-fridge" style="left:2%; top:26%; width:35%; height:52%;"><span class="fp-tag">🧊 냉장고 줌인</span></button>
+        <button class="fp-hotspot" id="fp-sink" style="left:38%; top:46%; width:34%; height:13%;"><span class="fp-tag">🚰 배수구</span></button>
+        <button class="fp-hotspot" id="fp-drawer" style="left:44%; top:58%; width:28%; height:11%;"><span class="fp-tag">🗄️ 서랍</span></button>
+        <button class="fp-hotspot" id="fp-trash" style="left:75%; top:60%; width:22%; height:22%;"><span class="fp-tag">🗑️ 쓰레기통</span></button>
+      `;
+      $('fp-fridge').onclick = () => { sfx(600, 0.07); renderExploreRoom('fridge'); };
+      $('fp-drawer').onclick = () => {
+        sfx(680, 0.08);
+        if (!state.hasUvTool) {
+          state.hasUvTool = true;
+          $('btn-uv-toggle').disabled = false;
+          setExploreMsg('<b style="color:#c084fc;">[도구 획득] UV 자외선 손전등!</b> 이제 왼쪽 [냉장고]를 줌인해서 UV 라이트로 비춰보세요.');
+          addMemo('탕비실 서랍에서 [UV 자외선 손전등] 발견.');
+        } else {
+          setExploreMsg('서랍은 비어 있습니다. 이미 UV 자외선 손전등을 챙겼습니다.');
+        }
+      };
+      $('fp-sink').onclick = () => {
+        if (state.foundEvidence.has('clip')) {
+          setExploreMsg('이미 배수구 거름망을 분해해 명찰 클립(P.C.S)과 멜론 씨앗을 수거했습니다.');
+          return;
+        }
+        state.drainTaps++;
+        sfx(420 + state.drainTaps * 120, 0.08);
+        if (state.drainTaps < 3) {
+          setExploreMsg(`배수구 거름망이 꽉 끼어 있습니다! 밑에 반짝이는 게 보입니다. (<b>${state.drainTaps}/3회</b> — 계속 탭하세요)`);
+        } else {
+          state.foundEvidence.add('clip');
+          setExploreMsg('<b style="color:#4ade80;">[증거 확보] 배수구 명찰 클립(P.C.S) & 유바리 멜론 씨앗!</b> 서류철(📁)에서 뒷면 각인을 확인하세요.');
+          addMemo('배수구에서 부러진 클립 [P.C.S]와 멜론 씨앗 발견.');
+          updateHud(); renderEvidenceList();
+        }
+      };
+      $('fp-trash').onclick = () => {
+        sfx(600, 0.08);
+        if (!state.foundEvidence.has('receipt')) {
+          state.foundEvidence.add('receipt');
+          setExploreMsg('<b style="color:#4ade80;">[증거 확보] 물에 젖어 지워진 편의점 영수증!</b> 서류철(📁)에서 <b>열복원 감식</b>을 진행하세요.');
+          addMemo('쓰레기통에서 지워진 편의점 영수증 확보 (열복원 필요).');
+          updateHud(); renderEvidenceList();
+        } else {
+          setExploreMsg('쓰레기통에는 더 이상 단서가 없습니다. 서류철(📁)에서 영수증을 열복원하세요.');
+        }
+      };
+
+      nav.innerHTML = `
+        <button class="nav-btn back" id="nv-back">▼ 복도로 나가기</button>
+        <button class="nav-btn return" id="nv-ret">🚪 취조실 복귀</button>
+      `;
+      $('nv-back').onclick = () => { sfx(500, 0.06); renderExploreRoom('corridor'); };
+      $('nv-ret').onclick = exitExplore;
+    }
+
+    else if (sceneKey === 'fridge') {
+      hs.innerHTML = `
+        <div class="fp-uv-clue" id="fp-uv-note" style="left:16%; top:31%;" data-x="36" data-y="35">UV 메모: "404 사물함 = 사번 뒤 3자리"</div>
+        <div class="fp-uv-clue" id="fp-uv-cream" style="left:44%; top:50%;" data-x="62" data-y="53">✨ 형광 생크림 지문 (터치해 채증!)</div>
+      `;
+      $('fp-uv-note').onclick = e => {
+        e.stopPropagation(); sfx(820, 0.1);
+        setExploreMsg('<b style="color:#d8b4fe;">[UV 비밀 메모 해독]</b> "404 사물함 비번 = 내 사번 뒤 3자리" — 취조실로 돌아가 박철수의 사번을 유도신문으로 캐내세요!');
+        addMemo('포스트잇 UV 메모: "404 사물함 비번 = 박철수 사번 뒤 3자리"');
+      };
+      $('fp-uv-cream').onclick = e => {
+        e.stopPropagation(); sfx(820, 0.1);
+        if (!state.foundEvidence.has('uv_cream')) {
+          state.foundEvidence.add('uv_cream');
+          setExploreMsg('<b style="color:#4ade80;">[UV 채증 성공] 형광 생크림 지문 확보!</b> 박철수의 오른손 엄지 지문과 99.8% 일치합니다.');
+          addMemo('UV 라이트로 냉장고 문 [생크림 지문(박철수)] 채증.');
+          updateHud(); renderEvidenceList();
+        }
+      };
+
+      nav.innerHTML = `
+        <button class="nav-btn uv" id="nv-uv">${state.hasUvTool ? '🔦 UV 라이트 켜기' : '🔒 UV 손전등 필요(서랍)'}</button>
+        <button class="nav-btn back" id="nv-back">▼ 탕비실로</button>
+        <button class="nav-btn return" id="nv-ret">🚪 취조실</button>
+      `;
+      $('nv-uv').onclick = () => {
+        if (!state.hasUvTool) {
+          sfx(220, 0.1, 'sawtooth');
+          setExploreMsg('UV 손전등이 없습니다! 탕비실 [서랍]을 먼저 조사해 UV 손전등을 챙기세요.');
+          return;
+        }
+        state.uvOn = !state.uvOn;
+        sfx(state.uvOn ? 780 : 420, 0.08);
+        $('explore-stage').classList.toggle('uv-on', state.uvOn);
+        $('nv-uv').textContent = state.uvOn ? '🔦 UV 끄기 (문지르기)' : '🔦 UV 라이트 켜기';
+        if (!state.uvOn) {
+          $('fp-uv-note').classList.remove('revealed');
+          $('fp-uv-cream').classList.remove('revealed');
+        } else {
+          setExploreMsg('<b style="color:#d8b4fe;">UV 모드 가동!</b> 냉장고 문과 노란 포스트잇 위를 손가락으로 천천히 문질러 보세요.');
+        }
+      };
+      $('nv-back').onclick = () => { sfx(500, 0.06); renderExploreRoom('pantry'); };
+      $('nv-ret').onclick = exitExplore;
+    }
+
+    else if (sceneKey === 'locker_closed') {
+      $('fp-locker-dial').style.display = 'block';
+      [0,1,2].forEach(i => $('fp-dial-' + i).textContent = state.dials[i]);
+      nav.innerHTML = `
+        <button class="nav-btn back" id="nv-back">▼ 복도로 나가기</button>
+        <button class="nav-btn return" id="nv-ret">🚪 취조실 복귀</button>
+      `;
+      $('nv-back').onclick = () => { sfx(500, 0.06); renderExploreRoom('corridor'); };
+      $('nv-ret').onclick = exitExplore;
+    }
+
+    else if (sceneKey === 'locker_open') {
+      hs.innerHTML = `
+        <button class="fp-hotspot" id="fp-rind" style="left:22%; top:44%; width:34%; height:18%;"><span class="fp-tag">🍈 멜론 껍질 수거</span></button>
+        <button class="fp-hotspot" id="fp-frame" style="left:48%; top:40%; width:26%; height:20%;"><span class="fp-tag">🖼️ 고양이 액자</span></button>
+      `;
+      $('fp-rind').onclick = () => {
+        sfx(760, 0.1);
+        state.foundEvidence.add('rind');
+        setExploreMsg('<b style="color:#4ade80;">[핵심 물증 확보] 황금 멜론 껍질!</b> 회장님 비서실 정품 스티커가 붙어 있습니다.');
+        addMemo('사물함 #404에서 [황금 멜론 껍질(정품 스티커)] 확보.');
+        updateHud(); renderEvidenceList();
+      };
+      $('fp-frame').onclick = () => {
+        sfx(760, 0.1);
+        state.foundEvidence.add('frame');
+        setExploreMsg('<b style="color:#7dd3fc;">[암호 메모 확보] 고양이 액자!</b> 서류철(📁)에서 액자를 3D로 뒤집어 스마트폰 암호 규칙을 확인하세요.');
+        addMemo('사물함 액자 뒷면: 폰 비번 = 고양이 생일(4자리) 각 숫자에 +1씩!');
+        updateHud(); renderEvidenceList();
+      };
+
+      nav.innerHTML = `
+        <button class="nav-btn back" id="nv-back">▼ 복도로 나가기</button>
+        <button class="nav-btn return" id="nv-ret">🚪 취조실 복귀</button>
+      `;
+      $('nv-back').onclick = () => { sfx(500, 0.06); renderExploreRoom('corridor'); };
+      $('nv-ret').onclick = exitExplore;
+    }
+  }
+
+  // UV Drag on Full-Screen Explore Stage
+  function updateFpUv(clientX, clientY) {
+    if (!state.uvOn || currentRoom !== 'fridge') return;
+    const rect = $('explore-stage').getBoundingClientRect();
+    const px = ((clientX - rect.left) / rect.width) * 100;
+    const py = ((clientY - rect.top) / rect.height) * 100;
+    $('explore-uv-mask').style.setProperty('--uv-x', px + '%');
+    $('explore-uv-mask').style.setProperty('--uv-y', py + '%');
+    ['fp-uv-note', 'fp-uv-cream'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      const dist = Math.hypot(px - Number(el.dataset.x), py - Number(el.dataset.y));
+      el.classList.toggle('revealed', dist < 18);
+    });
+  }
+  $('explore-stage').addEventListener('pointermove', e => updateFpUv(e.clientX, e.clientY));
+  $('explore-stage').addEventListener('pointerdown', e => updateFpUv(e.clientX, e.clientY));
+
+  // 1st-Person Locker Dial Bindings
+  document.querySelectorAll('.fp-dial-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = Number(b.dataset.d), dir = Number(b.dataset.dir);
+      state.dials[idx] = (state.dials[idx] + dir + 10) % 10;
+      $('fp-dial-' + idx).textContent = state.dials[idx];
+      sfx(480 + state.dials[idx] * 25, 0.05);
+    });
+  });
+
+  $('btn-fp-try-locker').addEventListener('click', () => {
+    const code = state.dials.join('');
+    if (code === '317') {
+      state.lockerUnlocked = true;
+      sfx(880, 0.18);
+      addMemo('사물함 #404 개방 성공 (비밀번호: 사번 뒤 3자리 317).');
+      renderExploreRoom('locker_open');
+    } else {
+      sfx(210, 0.15, 'sawtooth');
+      if (navigator.vibrate) navigator.vibrate([40, 40]);
+      setExploreMsg(`<span style="color:#fca5a5;">${code} — 자물쇠가 꿈쩍도 안 합니다.</span> 냉장고 UV 메모와 박철수의 사번을 먼저 알아내세요!`);
+    }
+  });
+
+  // Override 🔍 button to launch Full-Screen 1st-Person Exploration instead of popup
+  const oldSceneBtn = $('btn-scene');
+  const newSceneBtn = oldSceneBtn.cloneNode(true);
+  oldSceneBtn.parentNode.replaceChild(newSceneBtn, oldSceneBtn);
+  newSceneBtn.addEventListener('click', () => {
+    sfx(560, 0.06);
+    if (currentRoom) exitExplore();
+    else enterExplore('corridor');
+  });
 
   resetGame();
 })();
