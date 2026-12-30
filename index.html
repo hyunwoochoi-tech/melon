@@ -448,6 +448,115 @@
       font-size: 12px; line-height: 1.5; color: #e0f2fe; display: none;
     }
 
+
+    /* ===== v11 Action Bar, Spotlight/Coffee FX, QTE & Stealth Overlays ===== */
+    .tactical-strip {
+      display: flex; gap: 6px;
+    }
+    .tac-btn {
+      flex: 1; height: 32px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(18,24,38,0.9);
+      color: #e2e8f0; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+    .tac-btn:active { transform: scale(0.95); }
+    .tac-btn.slam { border-color: rgba(239,68,68,0.45); background: rgba(127,29,29,0.42); color: #fecaca; }
+    .tac-btn.lamp { border-color: rgba(250,204,21,0.5); background: rgba(113,63,18,0.42); color: #fef08a; }
+    .tac-btn.coffee { border-color: rgba(56,189,248,0.5); background: rgba(12,74,110,0.45); color: #bae6fd; }
+    .tac-btn:disabled { opacity: 0.42; }
+
+    /* Spotlight & Coffee Visual FX */
+    #fx-spotlight {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(circle at 50% 34%, rgba(255,255,235,0.52) 0%, rgba(255,250,210,0.18) 32%, rgba(0,0,0,0.88) 72%);
+    }
+    #fx-spotlight.on { opacity: 1; }
+    #fx-coffee {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
+      transition: opacity 0.45s ease;
+      background: radial-gradient(circle at 50% 60%, rgba(251,146,60,0.28) 0%, rgba(180,83,9,0.12) 48%, transparent 80%);
+    }
+    #fx-coffee.on { opacity: 1; }
+
+    /* Floating Micro-Expression Lie-Catch QTE Button */
+    #qte-lie-btn {
+      position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.85);
+      z-index: 36; display: none; flex-direction: column; align-items: center; gap: 5px;
+      padding: 13px 22px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(147,51,234,0.95), rgba(220,38,38,0.95));
+      border: 2px solid #f5d0fe; color: #fff; cursor: pointer;
+      box-shadow: 0 0 34px rgba(192,132,252,0.85);
+      animation: liePulse 0.42s ease-in-out infinite alternate;
+    }
+    #qte-lie-btn.show { display: flex; }
+    @keyframes liePulse {
+      from { transform: translate(-50%, -50%) scale(0.96); box-shadow: 0 0 24px rgba(192,132,252,0.7); }
+      to { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 0 42px rgba(239,68,68,0.95); }
+    }
+    .qte-bar-wrap {
+      width: 170px; height: 6px; border-radius: 99px; background: rgba(0,0,0,0.45); overflow: hidden;
+    }
+    .qte-bar-fill {
+      height: 100%; width: 100%; background: #fde047; transition: width 0.05s linear;
+    }
+
+    /* Full-Screen Urgent Sabotage QTE Overlay */
+    #qte-sabotage-overlay {
+      position: fixed; inset: 0; z-index: 60; display: none;
+      align-items: center; justify-content: center; padding: 18px;
+      background: radial-gradient(circle, rgba(127,29,29,0.78) 0%, rgba(10,4,8,0.94) 100%);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    #qte-sabotage-overlay.show { display: flex; }
+    .qte-card {
+      width: 100%; max-width: 340px; padding: 20px 16px; border-radius: 18px;
+      background: rgba(15,10,16,0.96); border: 2px solid var(--accent);
+      box-shadow: 0 0 45px rgba(239,68,68,0.65); text-align: center;
+    }
+    #qte-sabotage-tap {
+      width: 100%; height: 68px; margin-top: 12px; border-radius: 14px;
+      border: 2px solid #fca5a5; background: linear-gradient(180deg, #ef4444, #991b1b);
+      color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(239,68,68,0.5);
+    }
+    #qte-sabotage-tap:active { transform: scale(0.94); }
+
+    /* Guard Patrol Stealth Overlay (1st-Person Exploration) */
+    #guard-overlay {
+      position: fixed; inset: 0; z-index: 58; display: none;
+      flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(4, 6, 12, 0.84);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      overflow: hidden;
+    }
+    #guard-overlay.show { display: flex; }
+    #guard-overlay.hiding { background: rgba(1, 2, 5, 0.97); }
+    #guard-beam {
+      position: absolute; top: 0; bottom: 0; width: 160px; left: -200px;
+      pointer-events: none; opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(254,249,195,0.34), transparent);
+      transform: skewX(-14deg);
+    }
+    #guard-overlay.hiding #guard-beam {
+      opacity: 1;
+      animation: guardSweep 2.2s ease-in-out forwards;
+    }
+    @keyframes guardSweep {
+      0% { left: -220px; }
+      50% { left: 105%; }
+      100% { left: -220px; }
+    }
+    #btn-guard-hide {
+      width: 100%; max-width: 280px; height: 64px; margin-top: 14px;
+      border-radius: 14px; border: 2px solid #7dd3fc;
+      background: linear-gradient(180deg, #0284c7, #0c4a6e);
+      color: #fff; font-size: 18px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 0 28px rgba(56,189,248,0.55);
+    }
+    #btn-guard-hide:active { transform: scale(0.95); }
+
   </style>
 </head>
 <body>
@@ -457,15 +566,56 @@
     <img id="photo-b" class="real-photo" alt="박철수 과장 취조 장면" />
     <video id="fmv-a" class="fmv-video" playsinline muted loop></video>
     <video id="fmv-b" class="fmv-video" playsinline muted loop></video>
+    <div id="fx-spotlight"></div>
+    <div id="fx-coffee"></div>
     <div class="cctv-overlay"></div>
   </div>
 
   <div id="flash-banner">CRITICAL 모순!</div>
 
+  <!-- v11 Floating Micro-Expression Lie-Catch QTE -->
+  <button id="qte-lie-btn" type="button">
+    <span style="font-size:15px; font-weight:900; letter-spacing:0.4px;">⚡ 동공지진 포착! (지금 터치!)</span>
+    <span id="qte-lie-sub" style="font-size:11px; color:#f3e8ff;">거짓 증언의 순간을 잡아내세요</span>
+    <div class="qte-bar-wrap"><div class="qte-bar-fill" id="qte-lie-bar"></div></div>
+  </button>
+
+  <!-- v11 Urgent Sabotage Prevention QTE Overlay -->
+  <div id="qte-sabotage-overlay">
+    <div class="qte-card">
+      <div style="font-size:12px; font-weight:900; color:#fca5a5; letter-spacing:1px;">🚨 돌발 행동 감지!</div>
+      <div id="qte-sabotage-title" style="font-size:18px; font-weight:900; color:#fff; margin:6px 0;">박철수가 증거를 낚아채려 합니다!</div>
+      <div id="qte-sabotage-desc" style="font-size:12.5px; color:#cbd5e1; margin-bottom:10px;">제한 시간 안에 연타해서 손목을 제압하세요!</div>
+      <div class="qte-bar-wrap" style="width:100%; height:9px; margin-bottom:6px;">
+        <div class="qte-bar-fill" id="qte-sabotage-bar" style="background:#ef4444;"></div>
+      </div>
+      <button id="qte-sabotage-tap" type="button">✋ 손목 제압! (0 / 6)</button>
+    </div>
+  </div>
+
+  <!-- v11 Night Exploration Guard Patrol Stealth Overlay -->
+  <div id="guard-overlay">
+    <div id="guard-beam"></div>
+    <div id="guard-card" class="qte-card" style="border-color:var(--cyan); box-shadow:0 0 36px rgba(56,189,248,0.45);">
+      <div style="font-size:12px; font-weight:900; color:#7dd3fc; letter-spacing:1px;">🔦 야간 경비원 순찰 감지!</div>
+      <div id="guard-title" style="font-size:18px; font-weight:900; color:#fff; margin:6px 0;">복도에서 발소리가 다가옵니다!</div>
+      <div id="guard-desc" style="font-size:12.5px; color:#cbd5e1; margin-bottom:10px;">3.5초 안에 불을 끄고 숨지 않으면 취조실로 쫓겨납니다!</div>
+      <div class="qte-bar-wrap" style="width:100%; height:9px;">
+        <div class="qte-bar-fill" id="guard-bar" style="background:#38bdf8;"></div>
+      </div>
+      <button id="btn-guard-hide" type="button">🫣 불 끄고 숨기!</button>
+    </div>
+    <div id="guard-hiding-text" style="display:none; text-align:center; z-index:2;">
+      <div style="font-size:28px; margin-bottom:6px;">🤫</div>
+      <div style="font-size:15px; font-weight:800; color:#e2e8f0;">숨을 죽이고 기다리는 중...</div>
+      <div style="font-size:12px; color:#94a3b8; margin-top:4px;">경비원의 손전등이 지나가고 있습니다</div>
+    </div>
+  </div>
+
   <!-- Top Minimal HUD -->
   <div id="hud-top">
     <div class="hud-box">
-      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v10</span></div>
+      <div class="rec-row"><span class="rec-dot"></span><span>CAM-04 · REC · v11</span></div>
       <div class="turn-sub">변호사 도착까지 <b id="turn-count">16</b>턴</div>
       <div id="ai-mode-pill" class="ai-pill off">API 키 미연결</div>
     </div>
@@ -508,9 +658,13 @@
       <span id="attach-label">📎 첨부 증거 없음</span>
       <button id="attach-clear" type="button">첨부 해제 ✕</button>
     </div>
+    <div class="tactical-strip">
+      <button class="tac-btn slam" id="btn-slam" type="button">👊 책상 치기</button>
+      <button class="tac-btn lamp" id="btn-lamp" type="button">💡 취조등 <span id="lamp-left">(2)</span></button>
+      <button class="tac-btn coffee" id="btn-coffee" type="button">☕ 믹스커피 <span id="coffee-left">(2)</span></button>
+    </div>
     <div class="input-row">
       <button class="act-btn" id="btn-evidence" title="증거 서류철">📁<span class="badge" id="ev-badge">0</span></button>
-      <button class="act-btn slam" id="btn-slam" title="책상 내리치기">👊</button>
       <input id="user-input" type="text" placeholder="모순을 찌르거나 유도신문을 던지세요..." autocomplete="off" />
       <button id="send-btn">심문</button>
     </div>
@@ -944,6 +1098,15 @@
     attachedEvidence: null,
     lies: new Set(),
     finalStand: false,
+    lampLeft: 2,
+    coffeeLeft: 2,
+    coffeeBuff: false,
+    lampBuff: false,
+    slamCooldown: 0,
+    sabotageCount: 0,
+    exploreSteps: 0,
+    guardCooldown: 0,
+    qteActive: false,
     memos: new Set(),
     history: [],
     inspectingId: null,
@@ -1150,6 +1313,11 @@
       pill.textContent = '오프라인 모드 (⚙️키 입력)';
       pill.className = 'ai-pill off';
     }
+    if ($('lamp-left')) $('lamp-left').textContent = `(${state.lampLeft})`;
+    if ($('coffee-left')) $('coffee-left').textContent = `(${state.coffeeLeft})`;
+    if ($('btn-lamp')) $('btn-lamp').disabled = state.lampLeft <= 0;
+    if ($('btn-coffee')) $('btn-coffee').disabled = state.coffeeLeft <= 0;
+    if ($('btn-slam')) $('btn-slam').disabled = state.slamCooldown > 0;
   }
 
   function openModal(id) { sfx(560, 0.06); $(id).classList.add('open'); }
@@ -1635,7 +1803,12 @@
 {"dialogue":"찰진 한국어 2~3문장","emotion":"calm|nervous|defensive|angry|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"stated_lie":"alibi|sweet|locker|빈문자열","revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
 
     const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('\n');
-    const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 최후의발악여부: ${state.finalStand}, 확보된거짓증언: [${liesList}], 이미제시된증거: [${[...state.presentedEvidence].join(',') || '없음'}]\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
+    const moodHint = state.coffeeBuff
+      ? ' [특수상태: 방금 형사가 따뜻한 믹스커피를 건네어 박철수의 경계심이 크게 풀렸다! 이번 턴엔 형사가 사번·알리바이·고양이·생일 중 하나를 살짝만 물어봐도 무심코 사번(2018-0317)이나 고양이 생일(08월 15일)을 술술 흘려라!]'
+      : state.lampBuff
+      ? ' [특수상태: 강렬한 취조등이 얼굴을 비춰 박철수가 극도로 긴장하고 식은땀을 흘리는 중! 평소보다 더 당황하고 말실수가 잦아진다.]'
+      : '';
+    const prompt = `현재 멘탈: ${state.mental}/100, 남은 턴: ${state.turns}, 최후의발악여부: ${state.finalStand}, 확보된거짓증언: [${liesList}], 이미제시된증거: [${[...state.presentedEvidence].join(',') || '없음'}]${moodHint}\n대화 내역:\n${recent}\n형사 발언: ${userText}${evText}`;
 
     const key = cleanApiKey(state.apiKey);
     const bodyObj = {
@@ -1766,6 +1939,9 @@
       };
     }
     if (q.includes('사번')) {
+      if (state.coffeeBuff) {
+        return { dialogue: '후... 커피까지 주시니 말씀드리는데, 제 사번은 2018-0317입니다. 이걸로 출입기록 떼보셔도 저 결백해요!', emotion: 'defensive', mental_damage: 6, bpm: 94, contradiction_hit: false, revealed_clue: '박철수 사번: 2018-0317 (뒤 3자리: 317)' };
+      }
       return { dialogue: '개인정보를 왜 그냥 알려줘요? 제 알리바이나 출입기록 대조할 명분부터 대시든가요!', emotion: 'calm', mental_damage: -5, bpm: 78, contradiction_hit: false };
     }
     if (q.includes('고양이') || q.includes('생일') || q.includes('멜론이')) {
@@ -1822,10 +1998,10 @@
       if ((dlg.includes('생크림') || dlg.includes('단 거') || dlg.includes('단 걸') || dlg.includes('당뇨')) && (dlg.includes('안 먹') || dlg.includes('질색') || dlg.includes('입에도') || dlg.includes('싫어'))) detectedLies.push('sweet');
       if ((dlg.includes('404') || dlg.includes('사물함')) && (dlg.includes('커피') || dlg.includes('서류'))) detectedLies.push('locker');
 
-      let newLieAdded = false;
-      detectedLies.forEach(lk => {
-        if (!state.lies.has(lk)) { state.lies.add(lk); newLieAdded = true; }
-      });
+      let pendingLie = null;
+      for (const lk of detectedLies) {
+        if (!state.lies.has(lk)) { pendingLie = lk; break; }
+      }
 
       // 2) Phase-Lock + Final Stand (최후의 발악) 규칙 적용
       const isSmokingTurn = attached === 'phone_smoking';
@@ -1870,15 +2046,19 @@
       state.mental = nextMental;
       state.bpm = res.bpm || state.bpm;
 
+      // 1회성 버프/쿨다운 갱신
+      state.coffeeBuff = false;
+      state.lampBuff = false;
+      if (state.slamCooldown > 0) state.slamCooldown--;
+      $('fx-spotlight').classList.remove('on');
+      $('fx-coffee').classList.remove('on');
+
       if (state.finalStand && isSmokingTurn) {
         slamSfx();
         flash('⚠️ 최후의 발악! 합성 주장을 논파하라!', false, true);
       } else if (res.contradiction_hit) {
         slamSfx();
         flash(`🔥 CRITICAL 모순 저격! (-${res.mental_damage})`, false, true);
-      } else if (newLieAdded) {
-        sfx(720, 0.12);
-        flash('💬 거짓 증언 확보! (수첩 기록)', true, false);
       } else if (res.mental_damage < 0) {
         sfx(220, 0.16, 'sawtooth');
         flash(`😤 역관광! 멘탈 회복 (+${Math.abs(res.mental_damage)})`, true, false);
@@ -1890,6 +2070,22 @@
       showDialogue(res.dialogue, res.emotion);
       addLog('suspect', `${res.dialogue} (멘탈 ${res.mental_damage >= 0 ? '-' + res.mental_damage : '+' + Math.abs(res.mental_damage)})`);
       updateHud();
+
+      // v11 QTE 1: 거짓 증언 순간 포착 (동공지진 QTE)
+      if (pendingLie && state.mental > 0 && state.turns > 0) {
+        state.bpm = Math.min(155, state.bpm + 22);
+        triggerLieCatchQte(pendingLie);
+      }
+      // v11 QTE 2: 코너에 몰렸을 때 돌발 증거 인멸 저지 QTE (최대 2회)
+      else if (
+        state.mental > 10 && state.turns > 1 && res.contradiction_hit &&
+        ((state.sabotageCount === 0 && state.mental <= 75) || (state.sabotageCount === 1 && state.mental <= 45))
+      ) {
+        state.sabotageCount++;
+        setTimeout(() => {
+          if (!state.ended && !currentRoom) triggerSabotageQte(state.sabotageCount);
+        }, 900);
+      }
     } catch (e) {
       showDialogue('잠시 통신이 끊겼습니다. 다시 질문해 주세요. (오류: ' + (e.message || e) + ')', 'defensive');
     } finally {
@@ -1983,15 +2179,234 @@
     if (!state.ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   });
 
+  // ===== v11 Tactical Physical Actions (책상 치기 / 취조등 / 믹스커피) =====
   $('btn-slam').addEventListener('click', () => {
-    if (state.busy || state.ended) return;
+    if (state.busy || state.ended || state.slamCooldown > 0) return;
     slamSfx();
-    flash('👊 쾅!! 책상 내리치기!', false, true);
-    state.bpm = Math.min(148, state.bpm + 12);
-    state.mental = Math.max(10, state.mental - 4);
+    state.slamCooldown = 2;
+    flash('👊 쾅!! 책상 내리치기! (-4)', false, true);
+    state.bpm = Math.min(148, state.bpm + 14);
+    state.mental = Math.max(15, state.mental - 4);
     showRealPhoto('nervous');
     showDialogue('으악!! 깜짝이야! 형사님, 물증도 없이 책상만 치시면 다예요? 폭력 수사 신고합니다!', 'nervous');
+    addLog('system', '[강압 액션] 책상 내리치기 → 박철수 심박수 급상승, 멘탈 -4');
     updateHud();
+  });
+
+  $('btn-lamp').addEventListener('click', () => {
+    if (state.busy || state.ended || state.lampLeft <= 0) return;
+    ensureAudio();
+    state.lampLeft--;
+    state.lampBuff = true;
+    state.coffeeBuff = false;
+    sfx(920, 0.14, 'sawtooth', 0.12);
+    $('fx-coffee').classList.remove('on');
+    $('fx-spotlight').classList.add('on');
+    flash('💡 취조등 직격! 동공지진 유발 (-7)', false, true);
+    state.bpm = Math.min(156, state.bpm + 18);
+    state.mental = Math.max(15, state.mental - 7);
+    showRealPhoto('nervous');
+    showDialogue('아악, 눈부셔!! 그 스탠드 좀 치우세요!! 땀 나게 왜 얼굴에 바짝 들이대요?!', 'nervous');
+    addLog('system', '[강압 액션] 취조등 직격 → 박철수 극도 긴장, 멘탈 -7 (다음 턴 압박 보너스)');
+    updateHud();
+  });
+
+  $('btn-coffee').addEventListener('click', () => {
+    if (state.busy || state.ended || state.coffeeLeft <= 0) return;
+    ensureAudio();
+    state.coffeeLeft--;
+    state.coffeeBuff = true;
+    state.lampBuff = false;
+    sfx(520, 0.12, 'sine', 0.15);
+    setTimeout(() => sfx(660, 0.14, 'sine', 0.14), 120);
+    $('fx-spotlight').classList.remove('on');
+    $('fx-coffee').classList.add('on');
+    flash('☕ 따뜻한 믹스커피 회유! 경계심 완화', true, false);
+    state.bpm = Math.max(70, state.bpm - 10);
+    showRealPhoto('calm');
+    showDialogue('어... 믹스커피요? 감사히 마시겠습니다. 형사님도 고생 많으시네요. 뭐 궁금한 거 있으면 편하게 물어보세요.', 'calm');
+    addLog('system', '[회유 액션] 믹스커피 건네기 → 경계심 해제! (다음 턴 사번·고양이 생일 유도 확률 대폭 상승)');
+    updateHud();
+  });
+
+  // ===== v11 QTE 1: Micro-Expression Lie Catch (3.8s) =====
+  let lieQteTimer = null;
+  let lieQteKey = null;
+  function clearLieQte() {
+    clearInterval(lieQteTimer);
+    lieQteTimer = null;
+    lieQteKey = null;
+    $('qte-lie-btn').classList.remove('show');
+  }
+  function triggerLieCatchQte(lieKey) {
+    clearLieQte();
+    lieQteKey = lieKey;
+    const labelMap = {
+      alibi: '19시 알리바이 거짓말 포착!',
+      sweet: '생크림/단 음식 거짓말 포착!',
+      locker: '404 사물함 거짓말 포착!'
+    };
+    $('qte-lie-sub').textContent = labelMap[lieKey] || '거짓 증언의 순간을 잡아내세요';
+    $('qte-lie-bar').style.width = '100%';
+    $('qte-lie-btn').classList.add('show');
+    sfx(880, 0.08);
+    setTimeout(() => sfx(1040, 0.08), 110);
+
+    const totalMs = 3800;
+    const start = Date.now();
+    lieQteTimer = setInterval(() => {
+      const left = Math.max(0, totalMs - (Date.now() - start));
+      $('qte-lie-bar').style.width = `${(left / totalMs) * 100}%`;
+      if (left <= 0) {
+        clearLieQte();
+        sfx(240, 0.14, 'sawtooth');
+        flash('💨 동공지진 포착 실패! 다시 유도하세요', true, false);
+      }
+    }, 40);
+  }
+  $('qte-lie-btn').addEventListener('click', () => {
+    if (!lieQteKey) return;
+    const caught = lieQteKey;
+    clearLieQte();
+    state.lies.add(caught);
+    state.mental = Math.max(15, state.mental - 6);
+    slamSfx();
+    flash('⚡ PERFECT! 거짓 증언 포착 (-6)', false, true);
+    showRealPhoto('nervous');
+    addLog('system', `[순간 포착 성공] 박철수의 동공지진을 잡아내어 거짓 증언을 수첩에 기록했습니다! (멘탈 -6)`);
+    renderNotebook();
+    updateHud();
+  });
+
+  // ===== v11 QTE 2: Urgent Evidence Sabotage Prevention (Tap 6x in 3.2s) =====
+  let sabotageTimer = null;
+  let sabotageTaps = 0;
+  const SABOTAGE_GOAL = 6;
+  function clearSabotageQte() {
+    clearInterval(sabotageTimer);
+    sabotageTimer = null;
+    state.qteActive = false;
+    $('qte-sabotage-overlay').classList.remove('show');
+  }
+  function triggerSabotageQte(stageNum) {
+    if (state.qteActive || state.ended) return;
+    state.qteActive = true;
+    sabotageTaps = 0;
+    const isPhone = stageNum >= 2;
+    $('qte-sabotage-title').textContent = isPhone
+      ? '박철수가 압수폰을 빼앗아 초기화하려 합니다!'
+      : '박철수가 테이블 위 증거 서류를 찢으려 합니다!';
+    $('qte-sabotage-desc').textContent = '3.2초 안에 버튼을 6회 연타해 손목을 제압하세요!';
+    $('qte-sabotage-tap').textContent = `✋ 손목 제압! (0 / ${SABOTAGE_GOAL})`;
+    $('qte-sabotage-bar').style.width = '100%';
+    $('qte-sabotage-overlay').classList.add('show');
+    slamSfx();
+    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+
+    const totalMs = 3200;
+    const start = Date.now();
+    sabotageTimer = setInterval(() => {
+      const left = Math.max(0, totalMs - (Date.now() - start));
+      $('qte-sabotage-bar').style.width = `${(left / totalMs) * 100}%`;
+      if (left <= 0) {
+        clearSabotageQte();
+        sfx(180, 0.25, 'sawtooth');
+        state.turns = Math.max(1, state.turns - 1);
+        state.mental = Math.min(100, state.mental + 8);
+        flash('💥 제압 실패! 시간 지연 (-1턴, 멘탈 +8)', true, true);
+        showRealPhoto('calm');
+        showDialogue('하하! 경비 소홀이시네요 형사님? 증거 관리도 못 하시면서 무슨 수사를 해요!', 'calm');
+        addLog('system', '[돌발 QTE 실패] 박철수의 난동으로 1턴이 지체되고 멘탈이 +8 회복되었습니다.');
+        updateHud();
+        checkEnding();
+      }
+    }, 40);
+  }
+  $('qte-sabotage-tap').addEventListener('click', () => {
+    if (!state.qteActive) return;
+    sabotageTaps++;
+    sfx(520 + sabotageTaps * 70, 0.06);
+    $('qte-sabotage-tap').textContent = `✋ 손목 제압! (${sabotageTaps} / ${SABOTAGE_GOAL})`;
+    if (navigator.vibrate) navigator.vibrate(25);
+    if (sabotageTaps >= SABOTAGE_GOAL) {
+      clearSabotageQte();
+      slamSfx();
+      state.mental = Math.max(15, state.mental - 8);
+      state.bpm = Math.min(158, state.bpm + 14);
+      flash('⚡ 증거 사수! 완벽 제압 (-8)', false, true);
+      showRealPhoto('nervous');
+      showDialogue('으윽! 아파요, 손 놓으세요!! 아, 알았어요 가만히 있을게요!!', 'nervous');
+      addLog('system', '[돌발 QTE 성공] 증거 인멸 시도를 완벽히 제압했습니다! (추가 멘탈 -8)');
+      updateHud();
+    }
+  });
+
+  // ===== v11 QTE 3: Night Exploration Guard Patrol Stealth =====
+  let guardTimer = null;
+  let guardHiding = false;
+  function clearGuardStealth() {
+    clearInterval(guardTimer);
+    guardTimer = null;
+    guardHiding = false;
+    state.qteActive = false;
+    $('guard-overlay').classList.remove('show', 'hiding');
+    $('guard-card').style.display = 'block';
+    $('guard-hiding-text').style.display = 'none';
+  }
+  function maybeTriggerGuard() {
+    if (!currentRoom || state.qteActive || state.ended) return;
+    state.exploreSteps++;
+    if (state.guardCooldown > 0) { state.guardCooldown--; return; }
+    if (state.exploreSteps >= 3 && Math.random() < 0.38) {
+      state.guardCooldown = 5;
+      triggerGuardStealth();
+    }
+  }
+  function triggerGuardStealth() {
+    state.qteActive = true;
+    guardHiding = false;
+    $('guard-card').style.display = 'block';
+    $('guard-hiding-text').style.display = 'none';
+    $('guard-bar').style.width = '100%';
+    $('guard-overlay').classList.remove('hiding');
+    $('guard-overlay').classList.add('show');
+    // Footstep sfx
+    sfx(110, 0.12, 'triangle', 0.35);
+    setTimeout(() => sfx(110, 0.12, 'triangle', 0.45), 320);
+    if (navigator.vibrate) navigator.vibrate([60, 120, 60]);
+
+    const totalMs = 3500;
+    const start = Date.now();
+    guardTimer = setInterval(() => {
+      if (guardHiding) return;
+      const left = Math.max(0, totalMs - (Date.now() - start));
+      $('guard-bar').style.width = `${(left / totalMs) * 100}%`;
+      if (left <= 0) {
+        clearGuardStealth();
+        slamSfx();
+        state.turns = Math.max(1, state.turns - 1);
+        exitExplore();
+        flash('🔦 경비원에게 발각! 취조실 강제 복귀 (-1턴)', false, true);
+        addLog('system', '[야간 수색 발각] 경비원 순찰에 들켜 취조실로 돌아왔습니다. (변호사 도착 -1턴)');
+        updateHud();
+        checkEnding();
+      }
+    }, 40);
+  }
+  $('btn-guard-hide').addEventListener('click', () => {
+    if (!state.qteActive || guardHiding) return;
+    guardHiding = true;
+    clearInterval(guardTimer);
+    $('guard-card').style.display = 'none';
+    $('guard-hiding-text').style.display = 'block';
+    $('guard-overlay').classList.add('hiding');
+    sfx(90, 0.15, 'sine', 0.25);
+    setTimeout(() => sfx(85, 0.15, 'sine', 0.22), 750);
+    setTimeout(() => {
+      clearGuardStealth();
+      sfx(740, 0.1);
+      setExploreMsg('<b style="color:#4ade80;">😮‍💨 휴... 경비원이 지나갔습니다!</b> 계속 현장을 수색하세요.');
+    }, 2200);
   });
 
   $('send-btn').addEventListener('click', () => handleTurn($('user-input').value));
@@ -2039,7 +2454,12 @@
     state.phoneUnlocked = false; state.pinInput = '';
     state.foundEvidence.clear(); state.presentedEvidence.clear(); state.lies.clear(); state.memos.clear(); state.history = [];
     state.attachedEvidence = null; state.finalStand = false;
+    state.lampLeft = 2; state.coffeeLeft = 2; state.coffeeBuff = false; state.lampBuff = false;
+    state.slamCooldown = 0; state.sabotageCount = 0; state.exploreSteps = 0; state.guardCooldown = 0;
     clearAttachment();
+    clearLieQte(); clearSabotageQte(); clearGuardStealth();
+    $('fx-spotlight').classList.remove('on');
+    $('fx-coffee').classList.remove('on');
     if ($('hint-box')) $('hint-box').style.display = 'none';
 
     $('pantry-vp').classList.remove('uv-on');
@@ -2190,7 +2610,11 @@
   }
 
   function renderExploreRoom(sceneKey) {
+    const prevRoom = currentRoom;
     currentRoom = sceneKey;
+    if (prevRoom && prevRoom !== sceneKey) {
+      setTimeout(() => maybeTriggerGuard(), 450);
+    }
     const meta = SCENE_META[sceneKey];
     $('explore-loc-label').textContent = meta.label;
     setExploreMsg(meta.intro);
