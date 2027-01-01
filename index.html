@@ -627,7 +627,7 @@
   <!-- Top Minimal HUD -->
   <div id="hud-top">
     <div class="hud-box">
-      <div class="rec-row"><span class="rec-dot"></span><span>CAM-SI · REC · v1</span></div>
+      <div class="rec-row"><span class="rec-dot"></span><span>CAM-SI · REC · v2</span></div>
       <div class="turn-sub">변호사 도착까지 <b id="turn-count">16</b>턴</div>
       <div id="ai-mode-pill" class="ai-pill off">API 키 미연결</div>
     </div>
@@ -731,7 +731,7 @@
     <div style="font-size:11px; color:var(--accent); font-weight:800; letter-spacing:1.2px;">CASE FILE 2026-SI · STONE ISLAND</div>
     <h2 style="margin:6px 0 8px; font-size:20px; line-height:1.3;">이별 후 스톤아일랜드<br>소유권 진실 공방 취조실</h2>
     <p style="font-size:12.5px; color:#cbd5e1; line-height:1.55; margin:0 0 12px;">
-      헤어진 전 여친 <b>이수진</b>은 피의자 <b>한도현(29)</b>이 지금 입고 나온 78만 원짜리 <b>스톤아일랜드 맨투맨</b>을 *"작년 100일 기념으로 내 카드로 백화점에서 사준 옷"*이라 주장하고, 한도현은 *"내 돈으로 직접 입어보고 산 내 옷"*이라며 뻔뻔하게 버티고 있습니다.
+      헤어진 전 여친 <b>이수진</b>은 피의자 <b>한도현(29)</b>이 지금 입고 나온 78만 원짜리 <b>스톤아일랜드 맨투맨</b>을 <i>"작년 100일 기념으로 내 카드로 백화점에서 사준 옷"</i>이라 주장하고, 한도현은 <i>"내 돈으로 직접 입어보고 산 내 옷"</i>이라며 뻔뻔하게 버티고 있습니다.
       <br><span style="color:#fca5a5;">※ [하드코어 심리전] 증거는 자동 제출되지 않습니다! 먼저 유도신문으로 한도현의 <b>거짓 증언</b>을 끌어내 <b>⚡ 동공지진 포착</b>으로 기록한 뒤, 서류철(📁)에서 증거를 <b>첨부</b>해 모순을 <b>직접 말로 추궁</b>하세요.</span>
     </p>
 
@@ -1441,9 +1441,7 @@
   function extractJsonResponse(data) {
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const textParts = parts.filter(p => typeof p.text === 'string' && !p.thought).map(p => p.text);
-    const raw = (textParts.length ? textParts.join('
-') : parts.map(p => p.text || '').join('
-')).trim();
+    const raw = (textParts.length ? textParts.join('\n') : parts.map(p => p.text || '').join('\n')).trim();
     if (!raw) throw new Error('응답 텍스트 없음');
     try { return JSON.parse(raw); } catch (_) {}
     const fenced = raw.replace(/```json|```/gi, '').trim();
@@ -1555,8 +1553,7 @@
 5. 반드시 아래 JSON으로만 응답하라(마크다운 코드블록 금지):
 {"dialogue":"찰진 한국어 2~3문장","emotion":"calm|defensive|nervous|angry|panic|broken","mental_damage":-10에서65정수,"bpm":72에서160정수,"contradiction_hit":true또는false,"stated_lie":"payment|fit|safe|빈문자열","revealed_clue":"새로 흘린 핵심 단서가 있으면 한 줄, 없으면 빈문자열"}`;
 
-    const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('
-');
+    const recent = state.history.slice(-8).map(h => `${h.role}: ${h.text}`).join('\n');
     const moodHint = state.coffeeBuff
       ? ' [특수상태: 방금 형사가 따뜻한 믹스커피를 건네어 한도현의 경계심이 크게 풀렸다! 이번 턴엔 형사가 기념일·사귄 날·수진 생일 중 하나를 살짝만 물어봐도 무심코 7월 14일(714)이나 03월 25일(0325)을 술술 흘려라!]'
       : state.lampBuff
